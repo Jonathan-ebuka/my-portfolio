@@ -1,10 +1,26 @@
 import Image from "next/image";
+import elara from "@/assets/img/project-elara.jpg";
+import interio from "@/assets/img/project-interio.jpg";
 import peniel from "@/assets/img/project-peniel.jpg";
 import fidelity from "@/assets/img/project-fidelity.jpg";
 import slyko from "@/assets/img/project-slyko.jpg";
 
 // To add a project, add an entry here.
 const projects = [
+  {
+    image: elara,
+    title: "Elara Haus",
+    note: "a site for an aesthetics, beauty and wellness studio in Lagos.",
+    live: "https://elara-xi-fawn.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/elara",
+  },
+  {
+    image: interio,
+    title: "Interior by Brea",
+    note: "a website for an interior design studio in Lagos.",
+    live: "https://interio-bybrea.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/interio_bybrea",
+  },
   {
     image: peniel,
     title: "Peniel Makambo",
