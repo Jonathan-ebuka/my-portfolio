@@ -14,8 +14,8 @@ export const socials = [
 
 export const nav = [
   { id: "home", label: "Home" },
-  { id: "about", label: "About" },
   { id: "work", label: "Work" },
+  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 

@@ -15,8 +15,8 @@ export default function Page() {
       <Header />
       <main>
         <Hero />
-        <About />
         <Work />
+        <About />
         <Contact />
       </main>
       <Footer />
