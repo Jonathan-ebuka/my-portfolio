@@ -1,6 +1,6 @@
-import { stack } from "./data";
+import { experience, stack } from "./data";
 
-const items = ["Front-end developer", ...stack.frontEnd.filter((s) => !s.startsWith("Git")), ...stack.backend, ...stack.ai, "Open to full-time roles", "Available for freelance"];
+const items = ["Front-end developer", `${experience.years} years of experience`, ...stack.frontEnd.filter((s) => !s.startsWith("Git")), ...stack.backend, ...stack.ai, "Open to full-time roles", "Available for freelance"];
 
 export default function Marquee() {
   // The list is rendered twice so the loop is seamless.

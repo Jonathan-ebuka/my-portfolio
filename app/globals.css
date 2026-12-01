@@ -582,6 +582,88 @@ b {
   justify-self: end;
 }
 
+/* "4 years of experience" stamp; JS moves it with the scroll */
+.stamp {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0; /* inside the header: above its background, below the menu button */
+  width: clamp(84px, 9vw, 128px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  visibility: hidden; /* shown once it has been placed */
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+
+/* out of the way while the circle menu is open */
+.header--menu .stamp {
+  opacity: 0;
+}
+
+.stamp__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stamp__disc {
+  fill: var(--accent);
+}
+
+.stamp__text {
+  fill: var(--on-accent);
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stamp__num {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.1em;
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 2.9vw, 2.75rem);
+  line-height: 1;
+}
+
+.stamp__num small {
+  font-family: var(--font-code);
+  font-size: 0.32em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* "04 years of experience" stat in About */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.stat__num {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 5rem);
+  line-height: 0.85;
+  color: var(--accent);
+}
+
+.stat__label {
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
 /*=============== TYPEWRITER ===============*/
 .typewriter {
   position: relative;
