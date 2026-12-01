@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { nav, socials } from "./data";
 import LogoLink from "./LogoLink";
+import ExperienceStamp from "./ExperienceStamp";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -89,6 +90,10 @@ export default function Header() {
             ))}
           </ul>
         </nav>
+
+        {/* scroll-driven "4 years" stamp; lives in the header so it can sit
+            behind the menu button but above the header's background */}
+        <ExperienceStamp />
 
         <div className="header__actions">
           <button

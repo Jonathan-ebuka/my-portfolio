@@ -582,17 +582,25 @@ b {
   justify-self: end;
 }
 
-/* "4 years of experience" stamp on the portrait */
+/* "4 years of experience" stamp; JS moves it with the scroll */
 .stamp {
-  position: absolute;
-  z-index: 3;
-  top: 14%;
-  right: -9%;
-  width: clamp(96px, 9vw, 132px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0; /* inside the header: above its background, below the menu button */
+  width: clamp(84px, 9vw, 128px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  transform: rotate(-12deg);
+  pointer-events: none;
+  visibility: hidden; /* shown once it has been placed */
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+
+/* out of the way while the circle menu is open */
+.header--menu .stamp {
+  opacity: 0;
 }
 
 .stamp__ring {
@@ -601,7 +609,6 @@ b {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: stamp-spin 16s linear infinite;
 }
 
 .stamp__disc {
@@ -632,12 +639,6 @@ b {
   font-size: 0.32em;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-@keyframes stamp-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* "04 years of experience" stat in About */
@@ -1224,13 +1225,6 @@ b {
 
   .hero__squiggle {
     width: 24px;
-  }
-
-  /* phones: stamp sits in the space beside the portrait, not over it */
-  .stamp {
-    width: 84px;
-    top: 30%;
-    right: -100px;
   }
 
   .hero__line {
