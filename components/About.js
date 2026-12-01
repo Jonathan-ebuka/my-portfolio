@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { availability, stack } from "./data";
+import { availability, experience, stack } from "./data";
 
 export default function About() {
   const listRef = useRef(null);
@@ -27,6 +27,14 @@ export default function About() {
             concepts into responsive, interactive web pages. Experienced in taking designs from
             layout and typography through to motion and implementation, with a habit of shipping
             real projects and refining details every day.
+          </p>
+          <p className="stat" data-reveal>
+            <span className="stat__num">{String(experience.years).padStart(2, "0")}</span>
+            <span className="stat__label">
+              Years of
+              <br />
+              experience
+            </span>
           </p>
           <p className="status" data-reveal>
             <span className="status__dot" aria-hidden="true"></span>

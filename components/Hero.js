@@ -2,6 +2,7 @@ import Image from "next/image";
 import photo from "@/assets/img/jonathan.png";
 import Squiggle from "./Squiggle";
 import Typewriter from "./Typewriter";
+import ExperienceStamp from "./ExperienceStamp";
 
 // Scribbles around the portrait: [side, offset from that side, top, height]
 const scribbles = [
@@ -35,6 +36,7 @@ export default function Hero() {
             priority
             sizes="(max-width: 900px) 60vw, 30vw"
           />
+          <ExperienceStamp />
         </span>
 
         <span className="hero__word hero__meet" data-reveal>Meet</span>

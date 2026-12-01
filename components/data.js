@@ -1,6 +1,10 @@
 // Site content in one place. Edit text and links here.
 export const email = "okwudiliebuka405@gmail.com";
 
+// Years of experience, shown in the hero stamp, About, the ticker and the
+// page description. Change the number here to update it everywhere.
+export const experience = { years: 4 };
+
 // Shown in the About section: open to jobs as well as freelance work.
 export const availability = "Open to full-time roles & freelance projects";
 
