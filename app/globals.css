@@ -859,8 +859,8 @@ b {
   color: var(--accent);
 }
 
-/* desktop: five tilted cards in two overlapping rows (three, then two
-   sitting in the gaps below). Grid rows size to the cards, so nothing
+/* desktop: eight tilted cards in three overlapping rows (three, then two
+   sitting in the gaps, then three). Grid rows size to the cards, so nothing
    depends on fixed heights. */
 .work__pile {
   display: grid;
@@ -918,6 +918,25 @@ b {
   grid-area: 2 / 4 / 3 / 6;
   margin-top: 4.5rem;
   --rot: -3deg;
+}
+
+/* row three repeats row one's offsets, so the pile reads three, two, three */
+.card:nth-child(6) {
+  grid-area: 3 / 1 / 4 / 3;
+  margin: 0.75rem calc(var(--overlap) * -2) 0 0;
+  --rot: -4deg;
+}
+
+.card:nth-child(7) {
+  grid-area: 3 / 3 / 4 / 5;
+  margin-top: calc(0.75rem + 90px);
+  --rot: -2deg;
+}
+
+.card:nth-child(8) {
+  grid-area: 3 / 5 / 4 / 7;
+  margin: calc(0.75rem + 20px) 0 0 calc(var(--overlap) * -2);
+  --rot: 3.5deg;
 }
 
 .card.is-visible {

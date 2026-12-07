@@ -4,29 +4,25 @@ import interio from "@/assets/img/project-interio.jpg";
 import peniel from "@/assets/img/project-peniel.jpg";
 import fidelity from "@/assets/img/project-fidelity.jpg";
 import slyko from "@/assets/img/project-slyko.jpg";
+import kofi from "@/assets/img/project-kofi.jpg";
+import thepod from "@/assets/img/project-thepod.jpg";
+import wabisabi from "@/assets/img/project-wabisabi.jpg";
 
-// To add a project, add an entry here.
+// To add a project, add an entry here. The order is shuffled on purpose.
 const projects = [
+  {
+    image: wabisabi,
+    title: "Wabi Sabi",
+    note: "a site for a restaurant at The Federal Palace Hotel in Lagos.",
+    live: "https://wabi-sabi-sooty.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/wabi-sabi",
+  },
   {
     image: elara,
     title: "Elara Haus",
     note: "a site for an aesthetics, beauty and wellness studio in Lagos.",
     live: "https://elara-xi-fawn.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/elara",
-  },
-  {
-    image: interio,
-    title: "Interior by Brea",
-    note: "a website for an interior design studio in Lagos.",
-    live: "https://interio-bybrea.vercel.app/",
-    repo: "https://github.com/Jonathan-ebuka/interio_bybrea",
-  },
-  {
-    image: peniel,
-    title: "Peniel Makambo",
-    note: "a portfolio site for a fashion stylist based in Ireland.",
-    live: "https://peniel-r21a.vercel.app/",
-    repo: "https://github.com/Jonathan-ebuka/peniel",
   },
   {
     image: fidelity,
@@ -36,11 +32,39 @@ const projects = [
     repo: "https://github.com/Jonathan-ebuka/bankin",
   },
   {
+    image: kofi,
+    title: "KọFi",
+    note: "a site for a specialty coffee shop serving fresh juices and clean bites.",
+    live: "https://kofi-sigma.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/kofi",
+  },
+  {
+    image: interio,
+    title: "Interior by Brea",
+    note: "a website for an interior design studio in Lagos.",
+    live: "https://interio-bybrea.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/interio_bybrea",
+  },
+  {
+    image: thepod,
+    title: "The Pod",
+    note: "a site for a minimalist photography studio in Lekki, Lagos.",
+    live: "https://thepod-mocha.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/thepod",
+  },
+  {
     image: slyko,
     title: "Slyko Living",
     note: "an online furniture store with a shop and cart.",
     live: "https://slyko-living.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/my-bank-app",
+  },
+  {
+    image: peniel,
+    title: "Peniel Makambo",
+    note: "a portfolio site for a fashion stylist based in Ireland.",
+    live: "https://peniel-r21a.vercel.app/",
+    repo: "https://github.com/Jonathan-ebuka/peniel",
   },
 ];
 
@@ -56,7 +80,7 @@ export default function Work() {
         {projects.map((p, i) => (
           <article className="card" key={p.title} style={{ "--n": i }} data-reveal>
             <div className="card__head">
-              <span className="card__num">0{i + 1}</span>
+              <span className="card__num">{String(i + 1).padStart(2, "0")}</span>
               <p className="card__note">{p.note}</p>
               <div className="card__links">
                 <a href={p.live} target="_blank" rel="noopener noreferrer">[ Live ]</a>
