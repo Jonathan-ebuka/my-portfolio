@@ -973,6 +973,11 @@ b {
   border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
+/* the phone screenshot only shows on small screens (see max-width: 900px) */
+.card__img--mobile {
+  display: none;
+}
+
 .card__shot img {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -1278,23 +1283,48 @@ b {
     padding-block: 0;
   }
 
+  /* mobile: two cards to a row, each showing the site on a phone */
   .work__pile {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    max-width: 720px;
   }
 
   .card,
   .card:nth-child(n) {
+    grid-area: auto;
     width: 100%;
-    max-width: 560px;
     margin: 0;
-    align-self: center;
+    padding: 0.75rem;
     --rot: -1.5deg;
   }
 
   .card:nth-child(even) {
     --rot: 1.5deg;
+  }
+
+  .card__img--desktop {
+    display: none;
+  }
+
+  .card__img--mobile {
+    display: block;
+  }
+
+  .card__shot img {
+    aspect-ratio: 9 / 16;
+  }
+
+  .card__head {
+    font-size: 0.75rem;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card__title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.1rem, 4.5vw, 1.75rem);
   }
 
   .pill-btn {
@@ -1334,16 +1364,19 @@ b {
     padding-block: 4.5rem;
   }
 
+  /* cards are narrow here: number and links on one line, no note */
   .card__head {
-    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: 0;
   }
 
   .card__note {
-    flex-basis: calc(100% - 3rem);
+    display: none;
   }
 
   .card__links {
-    margin-left: 2.6rem;
+    gap: 0.4rem;
+    font-size: 0.68rem;
   }
 }
 
