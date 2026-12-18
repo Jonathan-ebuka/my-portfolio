@@ -15,18 +15,15 @@ export default function About() {
 
       <div className="prose">
         <p>
-          I&apos;m a product engineer with {experience.years} years of experience taking websites and web apps from
-          first design to launch, front end and back end, mostly for small businesses: restaurants, cafés, wellness and photography studios, interior designers and
-          online shops.
+          I&apos;m a product engineer with {experience.years} years of experience taking websites and apps from first
+          design to launch, front end and back end, mostly for small businesses.
         </p>
         <p>
-          I work in HTML, CSS, JavaScript, TypeScript, React and Next.js, and reach for Node.js, Supabase or Firebase
-          when a project needs a back end. Lately I&apos;ve been building with AI too: wiring AI APIs into products,
-          building agents and automating the boring parts of a workflow.
+          I build with React, Next.js and TypeScript, use Node.js, Supabase or Firebase behind them, and wire in AI
+          where it helps.
         </p>
         <p>
-          What I care about most is the finish: pages that load fast, read clearly on a phone, and feel as considered
-          as the brand behind them. {availability}.
+          I care most about the finish: fast, clear on a phone, as considered as the brand behind it. {availability}.
         </p>
       </div>
 

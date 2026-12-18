@@ -2,7 +2,6 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import Hero from "@/components/Hero";
 import Work from "@/components/Work";
-import Projects from "@/components/Projects";
 import Stack from "@/components/Stack";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
@@ -20,7 +19,6 @@ export default async function Page() {
       <main className="main">
         <Hero />
         <Work />
-        <Projects />
         <Stack />
         <About />
         <Contact />

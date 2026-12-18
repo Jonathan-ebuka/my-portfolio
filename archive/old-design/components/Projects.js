@@ -1,3 +1,6 @@
+// ARCHIVED: the "Every project." list, removed from the site (Dec 2026).
+// Kept for reference only; its styles are in archive/old-design/projects-list.css.
+
 import Image from "next/image";
 import { projects } from "@/components/data";
 import { ArrowIcon, PlusIcon } from "@/components/Icons";

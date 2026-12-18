@@ -57,9 +57,11 @@ export const nav = [
 ];
 
 export const stack = {
-  frontEnd: ["HTML", "CSS", "Tailwind CSS", "JavaScript", "TypeScript", "React", "Next.js", "Git", "GitHub", "GitLab"],
-  backend: ["Node.js", "MongoDB", "Supabase", "Firebase"],
+  product: ["Figma", "Wireframes & prototypes", "Design systems", "Responsive design", "User flows"],
+  frontEnd: ["HTML", "CSS", "Tailwind CSS", "JavaScript", "TypeScript", "React", "Next.js"],
+  backend: ["Node.js", "REST APIs", "Authentication", "MongoDB", "Supabase", "Firebase"],
   ai: ["AI-assisted coding", "AI API integration", "AI agent development", "AI automation & workflow engineering"],
+  shipping: ["Git", "GitHub", "GitLab", "Vercel", "Performance", "SEO"],
 };
 
 // Your photo.

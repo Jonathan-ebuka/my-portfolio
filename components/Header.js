@@ -8,7 +8,7 @@ import LocalTime from "@/components/LocalTime";
 import ThemeToggle from "@/components/ThemeToggle";
 import Island from "@/components/Island";
 
-// Your name on the left, the island and theme switch in the middle-ish,
+// Your name on the left, the island in the middle, the theme switch on the right,
 // and on smaller screens a menu button that opens the section links.
 export default function Header({ playlist }) {
   const [open, setOpen] = useState(false);
@@ -28,7 +28,6 @@ export default function Header({ playlist }) {
       </a>
 
       <div className="header__middle">
-        <ThemeToggle className="round-btn--dark" />
         <Island playlist={playlist} />
       </div>
 
