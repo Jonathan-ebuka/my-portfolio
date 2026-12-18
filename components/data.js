@@ -45,7 +45,7 @@ export const location = { city: "Lagos", timeZone: "Africa/Lagos" };
 // and the island shows a "Start a project" button instead.
 export const music = {
   title: "Listen to my daily playlist",
-  spotifyPlaylist: "",
+  spotifyPlaylist: "https://open.spotify.com/playlist/1IlY0KpCr9JiguRGImegb6",
 };
 
 // Sidebar links: each id matches a section on the page.
