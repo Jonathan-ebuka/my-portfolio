@@ -11,12 +11,22 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0d" },
+  ],
 };
+
+// Pick light or dark before the page paints, so it never flashes: a saved
+// choice wins, otherwise follow the device.
+const setTheme = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sans.variable} ${hand.variable}`}>
+    <html lang="en" className={`${sans.variable} ${hand.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+      </head>
       <body>{children}</body>
     </html>
   );

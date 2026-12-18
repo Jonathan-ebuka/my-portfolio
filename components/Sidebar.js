@@ -1,26 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { nav, email, socials } from "@/components/data";
 import { socialIcons, ClockIcon } from "@/components/Icons";
 import LocalTime from "@/components/LocalTime";
+import useActiveSection from "@/components/useActiveSection";
 
 // Desktop only: section links at the top, a handwritten email, socials and
 // the local time at the bottom. The link for the section in view is darker.
 export default function Sidebar() {
-  const [active, setActive] = useState("");
-
-  useEffect(() => {
-    const sections = nav.map((n) => document.getElementById(n.id)).filter(Boolean);
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-    sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
-  }, []);
+  const active = useActiveSection();
 
   return (
     <aside className="sidebar" aria-label="Sections">

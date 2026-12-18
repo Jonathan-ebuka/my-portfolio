@@ -1,5 +1,8 @@
 import Image from "next/image";
-import { photo, experience, availability } from "@/components/data";
+import { photo, experience, availability, socials } from "@/components/data";
+import { ArrowIcon } from "@/components/Icons";
+
+const github = socials.find((s) => s.label === "GitHub");
 
 export default function About() {
   return (
@@ -25,6 +28,18 @@ export default function About() {
           What I care about most is the finish: pages that load fast, read clearly on a phone, and feel as considered
           as the brand behind them. {availability}.
         </p>
+      </div>
+
+      <div className="about__foot">
+        <a href={github.href} target="_blank" rel="noopener noreferrer" className="ink">
+          More of my code on GitHub <ArrowIcon />
+        </a>
+        <span className="signature" aria-hidden="true">
+          <svg width="22" height="12" viewBox="0 0 22 12" fill="none">
+            <path d="M21 6H3m0 0 4-4M3 6l4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Jonathan
+        </span>
       </div>
     </section>
   );

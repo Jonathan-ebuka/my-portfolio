@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { studio, nav, email, socials } from "@/components/data";
+import { studio, nav, email, socials, availability } from "@/components/data";
+import { socialIcons, ClockIcon } from "@/components/Icons";
+import useActiveSection from "@/components/useActiveSection";
+import LocalTime from "@/components/LocalTime";
+import ThemeToggle from "@/components/ThemeToggle";
+import Island from "@/components/Island";
 
-// The studio name on the left. On smaller screens, where there's no sidebar,
-// a menu button opens the section links.
+// Studio name on the left, the island and theme switch in the middle-ish,
+// and on smaller screens a menu button that opens the section links.
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const active = useActiveSection();
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -20,6 +26,15 @@ export default function Header() {
       <a href="#top" className="wordmark" onClick={() => setOpen(false)}>
         {studio}
       </a>
+
+      <div className="header__middle">
+        <ThemeToggle className="round-btn--dark" />
+        <Island />
+      </div>
+
+      <div className="header__right">
+        <ThemeToggle />
+      </div>
 
       <button
         type="button"
@@ -37,25 +52,40 @@ export default function Header() {
         <ul className="menu__nav">
           {nav.map((n) => (
             <li key={n.id}>
-              <a href={`#${n.id}`} onClick={() => setOpen(false)}>
+              <a href={`#${n.id}`} className={active === n.id ? "is-active" : ""} onClick={() => setOpen(false)}>
                 {n.label}
               </a>
             </li>
           ))}
         </ul>
+
         <div className="menu__foot">
-          <a href={`mailto:${email}`}>{email}</a>
-          <ul>
-            {socials
-              .filter((s) => s.external)
-              .map((s) => (
+          <a href={`mailto:${email}`} className="note">
+            <span className="note__label">text me</span>
+            <span className="note__email">{email}</span>
+          </a>
+          <ul className="socials">
+            {socials.map((s) => {
+              const Icon = socialIcons[s.label];
+              return (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer">
-                    {s.label}
+                  <a href={s.href} aria-label={s.label} {...(s.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                    <Icon />
                   </a>
                 </li>
-              ))}
+              );
+            })}
           </ul>
+          <div className="menu__bottom">
+            <div>
+              <p className="menu__tagline">{availability}.</p>
+              <p className="time">
+                <ClockIcon />
+                <LocalTime />
+              </p>
+            </div>
+            <ThemeToggle />
+          </div>
         </div>
       </div>
     </header>

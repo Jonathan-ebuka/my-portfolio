@@ -1,6 +1,8 @@
 import { name, experience, availability, projects } from "@/components/data";
+import HeroClock from "@/components/HeroClock";
+import FaceChip from "@/components/FaceChip";
 
-// Sites built for real businesses, shown as a quiet row of names.
+// Sites built for businesses, shown as a quiet row of names.
 const builtFor = projects.filter((p) => p.kind !== "Banking app").map((p) => p.title);
 
 export default function Hero() {
@@ -9,9 +11,9 @@ export default function Hero() {
       <h1>
         <span className="hero__eyebrow">I&apos;m {name}</span>
         <span className="hero__title">
-          <span className="ink">Front-end developer,</span>
+          <span className="ink">Front-end developer,</span> <HeroClock />
           <br />
-          building websites that look as good as the businesses behind them.
+          building websites that look as good as the <FaceChip /> businesses behind them.
         </span>
       </h1>
 
