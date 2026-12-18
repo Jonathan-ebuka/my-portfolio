@@ -256,10 +256,14 @@ button {
   background: #fff;
   opacity: 0.85;
   transform-origin: center;
+  transform: scaleY(0.3);
+}
+
+.island__bars.is-dancing i {
   animation: bars 0.9s ease-in-out infinite alternate;
 }
 
-.island__card:not([hidden]) {
+.island__card {
   position: absolute;
   top: 0;
   left: 50%;
@@ -271,9 +275,37 @@ button {
   background: #000;
   color: #fff;
   box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.5);
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(0.4, 0.2);
   transform-origin: top center;
-  animation: island 0.45s var(--ease);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.45s var(--ease), opacity 0.2s, visibility 0s 0.45s;
+}
+
+.island.is-open .island__card {
+  transform: translateX(-50%);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.45s var(--ease), opacity 0.2s, visibility 0s;
+}
+
+.island__music {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.island__player {
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 152px;
+  background: #1a1a1a;
+}
+
+.island__player iframe {
+  display: block;
+  border: 0;
 }
 
 .island__greet {
@@ -1232,14 +1264,6 @@ details[open] .rows__icon {
 @keyframes fade {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes island {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) scale(0.4, 0.2);
-    border-radius: 999px;
   }
 }
 

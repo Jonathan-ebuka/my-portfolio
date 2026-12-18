@@ -40,6 +40,14 @@ export const wordmark = "Jonathan";
 // Where you are: the sidebar shows your local time here.
 export const location = { city: "Lagos", timeZone: "Africa/Lagos" };
 
+// Music in the header island. Paste a Spotify playlist link here, like
+// "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M". Leave it empty
+// and the island shows a "Start a project" button instead.
+export const music = {
+  title: "Listen to my daily playlist",
+  spotifyPlaylist: "",
+};
+
 // Sidebar links: each id matches a section on the page.
 export const nav = [
   { id: "work", label: "Work" },
