@@ -178,7 +178,7 @@ export default function Island({ playlist }) {
         <div className="player__top">
           {track.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="player__cover" src={track.cover} alt="" width="56" height="56" />
+            <img className="player__cover" src={track.cover} alt="" width="46" height="46" />
           ) : (
             <span className="player__cover" />
           )}
@@ -193,7 +193,7 @@ export default function Island({ playlist }) {
             rel="noreferrer"
             aria-label="Open the full playlist in Spotify"
           >
-            <Svg name="add" size={30} />
+            <Svg name="add" size={26} />
           </a>
         </div>
 
@@ -234,16 +234,16 @@ export default function Island({ playlist }) {
             aria-pressed={shuffle}
             aria-label="Shuffle"
           >
-            <Svg name="shuffle" />
+            <Svg name="shuffle" size={20} />
           </button>
           <button type="button" className="player__icon" onClick={() => step(-1)} aria-label="Previous song">
-            <Svg name="prev" size={30} />
+            <Svg name="prev" size={24} />
           </button>
           <button type="button" className="player__play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
-            <Svg name={playing ? "pause" : "play"} size={30} />
+            <Svg name={playing ? "pause" : "play"} size={24} />
           </button>
           <button type="button" className="player__icon" onClick={() => step(1)} aria-label="Next song">
-            <Svg name="next" size={30} />
+            <Svg name="next" size={24} />
           </button>
           <button
             type="button"
@@ -252,7 +252,7 @@ export default function Island({ playlist }) {
             aria-pressed={repeat}
             aria-label="Repeat playlist"
           >
-            <Svg name="repeat" />
+            <Svg name="repeat" size={20} />
           </button>
         </div>
       </div>
