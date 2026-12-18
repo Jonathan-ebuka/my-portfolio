@@ -287,22 +287,91 @@ button {
   transform-origin: top center;
   opacity: 0;
   visibility: hidden;
+  /* closing: the controls fade first, then the card eases back into the pill */
   transition:
     --tint 0.8s ease,
-    transform 0.5s var(--ease),
-    opacity 0.2s,
-    visibility 0s 0.5s;
+    transform 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.08s,
+    opacity 0.3s ease 0.36s,
+    visibility 0s 0.68s;
 }
 
+/* opening: a slow, soft spring that overshoots a touch and settles */
 .island.is-open .player {
   transform: translateX(var(--x));
   opacity: 1;
   visibility: visible;
   transition:
     --tint 0.8s ease,
-    transform 0.5s var(--ease),
-    opacity 0.2s,
+    transform 0.8s cubic-bezier(0.3, 1.25, 0.45, 1),
+    opacity 0.25s ease,
     visibility 0s;
+}
+
+/* what's inside drifts up into place one row after another */
+.player > * {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s ease,
+    filter 0.18s ease;
+}
+
+.island.is-open .player > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 0.5s ease var(--in),
+    transform 0.7s cubic-bezier(0.3, 1.2, 0.45, 1) var(--in),
+    filter 0.5s ease var(--in);
+}
+
+.player > :nth-child(1) { --in: 0.2s; }
+.player > :nth-child(2) { --in: 0.26s; }
+.player > :nth-child(3) { --in: 0.32s; }
+.player > :nth-child(4) { --in: 0.36s; }
+.player > :nth-child(5) { --in: 0.4s; }
+.player > :nth-child(6) { --in: 0.44s; }
+
+/* the whole page frosts over while the player is open; tap it to close.
+   10px of blur, about 40% of a heavy 25px frost, with a light tint */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 15; /* above the page and sidebar, below the header and its island */
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease 0.1s, visibility 0s 0.7s;
+}
+
+[data-theme="dark"] body::after {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.island-open body::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease, visibility 0s;
+}
+
+/* the rest of the header softens along with the page */
+.wordmark,
+.header__right,
+.menu-btn {
+  transition: filter 0.6s ease, opacity 0.6s ease;
+}
+
+.island-open .wordmark,
+.island-open .header__right,
+.island-open .menu-btn {
+  filter: blur(6px);
+  opacity: 0.5;
 }
 
 .player--cta {

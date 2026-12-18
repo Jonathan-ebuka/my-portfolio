@@ -88,6 +88,12 @@ export default function Island({ playlist }) {
     };
   }, [open]);
 
+  // While the player is open, the page behind it is frosted over (see .island-open in globals.css).
+  useEffect(() => {
+    document.documentElement.classList.toggle("island-open", open);
+    return () => document.documentElement.classList.remove("island-open");
+  }, [open]);
+
   // Lock-screen and headphone controls, where the browser supports them.
   useEffect(() => {
     if (!track || !("mediaSession" in navigator)) return;
