@@ -335,23 +335,23 @@ button {
 .player > :nth-child(5) { --in: 0.4s; }
 .player > :nth-child(6) { --in: 0.44s; }
 
-/* the whole page frosts over while the player is open; tap it to close.
-   10px of blur, about 40% of a heavy 25px frost, with a light tint */
+/* the page frosts over lightly while the player is open, like iOS: a soft blur
+   with a saturation lift so colours stay rich, and a faint tint. Tap it to close. */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 15; /* above the page and sidebar, below the header and its island */
-  background: rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(3px) saturate(180%);
+  backdrop-filter: blur(3px) saturate(180%);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.6s ease 0.1s, visibility 0s 0.7s;
 }
 
 [data-theme="dark"] body::after {
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.18);
 }
 
 .island-open body::after {
@@ -370,8 +370,8 @@ body::after {
 .island-open .wordmark,
 .island-open .header__right,
 .island-open .menu-btn {
-  filter: blur(6px);
-  opacity: 0.5;
+  filter: blur(1.5px);
+  opacity: 0.6;
 }
 
 .player--cta {

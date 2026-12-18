@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { photo, experience, availability, socials } from "@/components/data";
+import { photo, socials } from "@/components/data";
 import { ArrowIcon } from "@/components/Icons";
 
 const github = socials.find((s) => s.label === "GitHub");
@@ -11,19 +11,16 @@ export default function About() {
         A little about me.
         <Image src={photo} alt="Jonathan" className="about__photo" sizes="64px" />
       </h2>
-      <p className="sub">Who I am, and how I like to work.</p>
+      <p className="sub">The short version.</p>
 
       <div className="prose">
         <p>
-          I&apos;m a product engineer with {experience.years} years of experience taking websites and apps from first
-          design to launch, front end and back end, mostly for small businesses.
+          I&apos;m Jonathan, a product engineer in Lagos. I turn rough ideas into finished products, designed, built
+          and shipped by one pair of hands.
         </p>
         <p>
-          I build with React, Next.js and TypeScript, use Node.js, Supabase or Firebase behind them, and wire in AI
-          where it helps.
-        </p>
-        <p>
-          I care most about the finish: fast, clear on a phone, as considered as the brand behind it. {availability}.
+          Four years in, I still sweat the small stuff. I design and build whole products, front end to back end,
+          with AI where it earns its place.
         </p>
       </div>
 
