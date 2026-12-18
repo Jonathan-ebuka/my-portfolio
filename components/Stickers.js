@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const WORDS = ["THANKS", "FOR", "VISITING", "SAY HI", "BORDERLINE", "LAGOS", "HIRE ME", "NEXT.JS", "REACT", "HELLO"];
+const WORDS = ["THANKS", "FOR", "VISITING", "SAY HI", "JONATHAN", "LAGOS", "HIRE ME", "NEXT.JS", "REACT", "HELLO"];
 const COLOURS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316"];
 
 // When you reach the bottom, little stickers rain down and pile up.

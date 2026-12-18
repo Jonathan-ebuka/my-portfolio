@@ -33,9 +33,9 @@ export const socials = [
   { label: "Email", href: `mailto:${email}`, external: false },
 ];
 
-// Your name, and the studio name shown in the nav.
+// Your name, and the short name shown in the nav.
 export const name = "Jonathan Okwudili";
-export const studio = "Borderline";
+export const wordmark = "Jonathan";
 
 // Where you are: the sidebar shows your local time here.
 export const location = { city: "Lagos", timeZone: "Africa/Lagos" };

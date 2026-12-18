@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { studio, nav, email, socials, availability } from "@/components/data";
+import { wordmark, nav, email, socials, availability } from "@/components/data";
 import { socialIcons, ClockIcon } from "@/components/Icons";
 import useActiveSection from "@/components/useActiveSection";
 import LocalTime from "@/components/LocalTime";
 import ThemeToggle from "@/components/ThemeToggle";
 import Island from "@/components/Island";
 
-// Studio name on the left, the island and theme switch in the middle-ish,
+// Your name on the left, the island and theme switch in the middle-ish,
 // and on smaller screens a menu button that opens the section links.
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ export default function Header() {
   return (
     <header className={`header${open ? " is-open" : ""}`}>
       <a href="#top" className="wordmark" onClick={() => setOpen(false)}>
-        {studio}
+        {wordmark}
       </a>
 
       <div className="header__middle">
