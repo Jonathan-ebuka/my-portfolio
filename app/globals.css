@@ -49,6 +49,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* never let anything make the page scroll sideways (clip keeps the sticky header working) */
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: 40px;
 }
@@ -407,6 +409,7 @@ button {
 .main {
   padding: 150px var(--side) 0 var(--col);
   min-width: 0;
+  overflow-x: clip;
 }
 
 /* ---------- hero ---------- */
@@ -537,14 +540,14 @@ button {
   color: #fff;
   white-space: nowrap;
   opacity: 0;
-  transform: translate(-10%, 6px) scale(0.9);
+  transform: translate(calc(-10% + var(--shift, 0px)), 6px) scale(0.9);
   transition: opacity 0.25s, transform 0.35s var(--ease);
   pointer-events: none;
 }
 
 .bubble.is-shown {
   opacity: 1;
-  transform: translate(-10%, 0) scale(1);
+  transform: translate(calc(-10% + var(--shift, 0px)), 0) scale(1);
 }
 
 .hero__intro {
