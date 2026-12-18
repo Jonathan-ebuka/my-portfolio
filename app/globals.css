@@ -139,21 +139,6 @@ button {
   transform: scale(0.92);
 }
 
-/* a letter in a little square, standing in for a logo */
-.badge {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin-right: 8px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 10px;
-  font-weight: 600;
-  vertical-align: -3px;
-}
-
 /* ---------- header ---------- */
 
 .header {
@@ -730,6 +715,7 @@ button {
 /* ---------- work ---------- */
 
 .work {
+  --card-w: 320px;
   margin-top: 96px;
   /* the row runs off the right edge of the screen */
   margin-right: calc(var(--side) * -1);
@@ -764,164 +750,158 @@ button {
 }
 
 .work__track {
+  position: relative; /* cards measure their place from here */
   display: flex;
-  gap: 18px;
+  align-items: center;
+  gap: 20px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding-right: var(--side);
-  padding-bottom: 4px;
+  /* room so the first and last card can sit in the middle */
+  padding: 12px calc(50% - var(--card-w) / 2) 24px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
 }
 
 .work__track::-webkit-scrollbar {
   display: none;
 }
 
+/* a tall card: the site fills it, a tag at the top, a soft colour panel below.
+   --d is how far it is from the centre: 0 sharp, 1 shrunk and blurred */
 .work-card {
-  flex: 0 0 456px;
-  scroll-snap-align: start;
-}
-
-.work-card__frame {
+  --d: 1;
   position: relative;
-  height: 365px;
-  border-radius: 28px;
-  background: var(--card);
+  flex: 0 0 var(--card-w);
+  aspect-ratio: 32 / 41;
+  border-radius: 30px;
   overflow: hidden;
-  transition: background-color 0.3s;
-}
-
-.work-card__controls {
-  position: absolute;
-  top: 18px;
-  right: 20px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.dots {
-  display: flex;
-  gap: 4px;
-}
-
-.dots button {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-strong);
-  transition: background-color 0.3s, width 0.3s var(--ease);
-}
-
-.dots button.is-on {
-  width: 14px;
-  border-radius: 3px;
-  background: var(--ink);
-}
-
-.ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--ink);
-}
-
-.ring svg:first-child {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-
-.ring circle {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  stroke-dasharray: 66;
-  stroke-dashoffset: 66;
-}
-
-.ring.is-running circle {
-  animation: ring linear forwards;
-}
-
-.ring__icon {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.work-card__stage {
-  position: absolute;
-  inset: 58px 38px 0;
-  display: block;
+  background: var(--card);
+  scroll-snap-align: center;
+  transform: scale(calc(1 - var(--d) * 0.14));
+  filter: blur(calc(var(--d) * 9px));
+  opacity: calc(1 - var(--d) * 0.15);
+  cursor: pointer;
+  will-change: transform, filter;
 }
 
 .work-card__img {
   position: absolute;
-  left: 50%;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 14px 30px -12px var(--shadow);
-  opacity: 0;
-  transform: translate(-50%, 16px) scale(0.97);
-  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
-}
-
-.work-card__img.is-on {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-}
-
-.work-card__img--wide {
-  top: 18px;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.8s var(--ease);
 }
 
-.work-card__img--tall {
-  top: 0;
-  width: 150px;
-  border-radius: 16px 16px 0 0;
+/* the outline sits on top of the screenshot, so white sites keep an edge */
+.work-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
 }
 
-.work-card__stage:hover .work-card__img.is-on {
-  transform: translate(-50%, -4px) scale(1.015);
+.work-card.is-active:hover .work-card__img {
+  transform: scale(1.04);
 }
 
-.work-card__caption {
-  display: flex;
+.work-card__tag {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 11px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #141414;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.work-card__tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #141414;
+}
+
+.work-card__panel {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2;
+  padding: 18px 22px 16px;
+  color: #141414;
+  isolation: isolate;
+}
+
+/* the colour behind the text, feathered at the edges */
+.work-card__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  background: var(--accent);
+  filter: blur(7px);
+}
+
+.work-card__panel h3 {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* the whole card opens the live site */
+.work-card__link::after {
+  content: "";
+  position: absolute;
+  inset: -1000px;
+}
+
+.work-card__meta {
+  position: relative;
+  display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  padding-inline: 4px;
-  font-size: 15px;
-  color: var(--grey-2);
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 20, 0.5);
 }
 
-.slash {
-  margin-inline: 8px;
-  color: var(--line-strong);
-}
-
-.code-link {
+.work-card__meta span,
+.work-card__meta a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
-  color: var(--grey-2);
+}
+
+.work-card__meta a {
+  position: relative;
+  z-index: 1;
   transition: color 0.2s;
 }
 
-.code-link:hover {
-  color: var(--ink);
+.work-card__meta a:hover {
+  color: #141414;
+}
+
+.arrows button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 /* ---------- text blocks ---------- */
@@ -1163,14 +1143,14 @@ details[open] .rows__icon {
     inset: 0;
     z-index: -1;
     background: var(--bg-glass);
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   .header.is-open::before {
     background: var(--bg);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   /* full width, so the player can span the screen like a phone's island */
@@ -1316,28 +1296,27 @@ details[open] .rows__icon {
 
   .work {
     margin-top: 72px;
+    --card-w: min(64vw, 280px);
+    margin-left: calc(var(--side) * -1);
+  }
+
+  .work .row-head {
+    padding-left: var(--side);
+    padding-right: var(--side);
+  }
+
+  .work__track {
+    gap: 12px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .work-card {
-    flex-basis: min(80vw, 360px);
+    border-radius: 26px;
   }
 
-  .work-card__frame {
-    height: auto;
-    aspect-ratio: 4 / 5;
-    border-radius: 24px;
-  }
-
-  .work-card__stage {
-    inset: 56px 18px 0;
-  }
-
-  .work-card__img--wide {
-    top: 22%;
-  }
-
-  .work-card__img--tall {
-    width: 54%;
+  .work-card__panel h3 {
+    font-size: 21px;
   }
 
   .block {
@@ -1383,12 +1362,6 @@ details[open] .rows__icon {
   }
   97% {
     transform: scaleY(0.1);
-  }
-}
-
-@keyframes ring {
-  to {
-    stroke-dashoffset: 0;
   }
 }
 

@@ -1,141 +1,127 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projects } from "@/components/data";
 import { ArrowIcon } from "@/components/Icons";
 
-const SLIDE_MS = 4500;
+// Each card gets its own bright accent for its tag and bottom panel.
+const accents = ["#fff35c", "#b9a7ff", "#9fe6ff", "#ffb8dc", "#c9f56b", "#ffc78f", "#a6f0c6", "#ffd1a6"];
 
-// One card: a little slideshow of the site (desktop, then phone) that plays
-// on its own while it's on screen, with dots and a play/pause ring.
-function Card({ p }) {
-  const ref = useRef(null);
-  const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [visible, setVisible] = useState(false);
-  const [tick, setTick] = useState(0); // restarts the ring's animation
-  const [phoneFirst, setPhoneFirst] = useState(false); // on phones, show the phone screenshot first
-  const slides = 2;
-
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.6 });
-    io.observe(ref.current);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
-    setPhoneFirst(window.matchMedia("(max-width: 1023px)").matches);
-    return () => io.disconnect();
-  }, []);
-
-  const running = playing && visible;
-
-  useEffect(() => {
-    if (!running) return;
-    const id = setTimeout(() => {
-      setSlide((s) => (s + 1) % slides);
-      setTick((t) => t + 1);
-    }, SLIDE_MS);
-    return () => clearTimeout(id);
-  }, [running, slide, tick]);
-
-  const wide = phoneFirst ? 1 : 0;
-  const tall = 1 - wide;
-
-  const go = (i) => {
-    setSlide(i);
-    setTick((t) => t + 1);
-  };
-
-  return (
-    <li className="work-card" ref={ref}>
-      <div className="work-card__frame">
-        <div className="work-card__controls">
-          <span className="dots">
-            {Array.from({ length: slides }, (_, i) => (
-              <button key={i} type="button" className={i === slide ? "is-on" : ""} onClick={() => go(i)} aria-label={`Screen ${i + 1} of ${slides}`} />
-            ))}
-          </span>
-          <button
-            type="button"
-            className={`ring${running ? " is-running" : ""}`}
-            onClick={() => setPlaying((v) => !v)}
-            aria-label={playing ? "Pause the slideshow" : "Play the slideshow"}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.5" key={`${slide}-${tick}`} style={{ animationDuration: `${SLIDE_MS}ms` }} />
-            </svg>
-            {playing ? (
-              <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 7v10M15 7v10" />
-              </svg>
-            ) : (
-              <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 7l8 5-8 5z" fill="currentColor" />
-              </svg>
-            )}
-          </button>
-        </div>
-
-        <a href={p.live} target="_blank" rel="noopener noreferrer" className="work-card__stage" aria-label={`Visit ${p.title}`}>
-          <Image
-            src={p.image}
-            alt={`${p.title} website`}
-            className={`work-card__img work-card__img--wide${slide === wide ? " is-on" : ""}`}
-            sizes="(max-width: 1023px) 70vw, 400px"
-          />
-          <Image
-            src={p.mobile}
-            alt={`${p.title} website on a phone`}
-            className={`work-card__img work-card__img--tall${slide === tall ? " is-on" : ""}`}
-            sizes="(max-width: 1023px) 40vw, 160px"
-          />
-        </a>
-      </div>
-
-      <div className="work-card__caption">
-        <p>
-          <span className="badge" aria-hidden="true">
-            {p.title[0]}
-          </span>
-          <span className="ink">{p.title}</span>
-          <span className="slash">/</span>
-          <span>{p.kind}</span>
-        </p>
-        <a href={p.repo} target="_blank" rel="noopener noreferrer" className="code-link">
-          Code <ArrowIcon />
-        </a>
-      </div>
-    </li>
-  );
-}
-
-// A row of large cards that scrolls sideways.
+// A centred carousel of tall cards. The card in the middle is sharp; the ones
+// either side shrink and blur, easing into focus as they slide to the centre.
 export default function Work() {
   const track = useRef(null);
+  const [active, setActive] = useState(1);
 
-  const scrollBy = (dir) => {
+  const cards = () => [...(track.current?.querySelectorAll(".work-card") ?? [])];
+
+  const centreOn = useCallback((i, behavior = "smooth") => {
     const el = track.current;
-    const card = el?.querySelector(".work-card");
+    const card = cards()[i];
     if (!el || !card) return;
-    el.scrollBy({ left: dir * (card.offsetWidth + 18), behavior: "smooth" });
-  };
+    el.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2, behavior });
+  }, []);
+
+  // How far each card is from the centre, 0 (in focus) to 1 (a full card away).
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestD = Infinity;
+    cards().forEach((c, i) => {
+      const dx = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+      const d = Math.min(1, dx / (c.offsetWidth + 20));
+      c.style.setProperty("--d", d.toFixed(3));
+      if (dx < bestD) {
+        bestD = dx;
+        best = i;
+      }
+    });
+    setActive(best);
+  }, []);
+
+  // Start on the second card, so there's a blurred neighbour on both sides.
+  useLayoutEffect(() => {
+    centreOn(1, "instant");
+    measure();
+  }, [centreOn, measure]);
+
+  useEffect(() => {
+    const el = track.current;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const onResize = () => {
+      centreOn(active, "instant");
+      measure();
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [active, centreOn, measure]);
+
+  const step = (dir) => centreOn(Math.min(projects.length - 1, Math.max(0, active + dir)));
 
   return (
     <section className="work" id="work" aria-label="Selected work">
       <div className="row-head">
         <p className="label">Selected work</p>
         <div className="arrows">
-          <button type="button" onClick={() => scrollBy(-1)} aria-label="Previous projects">
+          <button type="button" onClick={() => step(-1)} disabled={active === 0} aria-label="Previous project">
             ←
           </button>
-          <button type="button" onClick={() => scrollBy(1)} aria-label="Next projects">
+          <button type="button" onClick={() => step(1)} disabled={active === projects.length - 1} aria-label="Next project">
             →
           </button>
         </div>
       </div>
 
       <ul className="work__track" ref={track}>
-        {projects.map((p) => (
-          <Card key={p.title} p={p} />
+        {projects.map((p, i) => (
+          <li
+            key={p.title}
+            className={`work-card${i === active ? " is-active" : ""}`}
+            style={{ "--accent": accents[i % accents.length] }}
+            onClickCapture={(e) => {
+              // a card off to the side slides to the centre first
+              if (i !== active) {
+                e.preventDefault();
+                e.stopPropagation();
+                centreOn(i);
+              }
+            }}
+          >
+            <Image src={p.mobile} alt={`${p.title} on a phone`} className="work-card__img" sizes="(max-width: 1023px) 75vw, 320px" />
+
+            <span className="work-card__tag">
+              <i aria-hidden="true" />
+              {p.kind}
+            </span>
+
+            <div className="work-card__panel">
+              <h3>
+                <a href={p.live} target="_blank" rel="noopener noreferrer" className="work-card__link" tabIndex={i === active ? 0 : -1}>
+                  {p.title}
+                </a>
+              </h3>
+              <p className="work-card__meta">
+                <span>
+                  Visit site <ArrowIcon />
+                </span>
+                <a href={p.repo} target="_blank" rel="noopener noreferrer" tabIndex={i === active ? 0 : -1}>
+                  Code <ArrowIcon />
+                </a>
+              </p>
+            </div>
+          </li>
         ))}
       </ul>
     </section>
