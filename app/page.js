@@ -1,27 +1,30 @@
-import Marquee from "@/components/Marquee";
-import Header from "@/components/Header";
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Work from "@/components/Work";
-import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
-import RevealObserver from "@/components/RevealObserver";
-import SmoothScroll from "@/components/SmoothScroll";
+import { projects, socials, availability } from "@/components/data";
 
+// Blank starting point for the new design. It only lists the content from
+// components/data.js, so you can see it's all still wired up.
 export default function Page() {
   return (
-    <>
-      <Marquee />
-      <Header />
-      <main>
-        <Hero />
-        <Work />
-        <About />
-        <Contact />
-      </main>
-      <Footer />
-      <RevealObserver />
-      <SmoothScroll />
-    </>
+    <main style={{ padding: "2rem", maxWidth: 720 }}>
+      <h1>Jonathan Okwudili</h1>
+      <p>{availability}</p>
+
+      <h2 style={{ marginTop: "2rem" }}>Work</h2>
+      <ul>
+        {projects.map((p) => (
+          <li key={p.title}>
+            <a href={p.live}>{p.title}</a>: {p.note}
+          </li>
+        ))}
+      </ul>
+
+      <h2 style={{ marginTop: "2rem" }}>Contact</h2>
+      <ul>
+        {socials.map((s) => (
+          <li key={s.label}>
+            <a href={s.href}>{s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }

@@ -18,8 +18,8 @@ npm run dev     # http://localhost:3000
 ## Structure
 
 - `app/` – layout, page, global styles and favicon (`icon.png`)
-- `components/` – one component per section (Marquee, Header, Hero, About, Work, Faq, Contact, Footer)
-- `components/data.js` – shared content: nav links, socials, skills
-- `assets/img/` – images
+- `components/data.js` – all site content: details, socials, skills and the projects
+- `assets/img/` – your photo and the project screenshots (desktop and phone)
+- `archive/old-design/` – the previous design, kept for reference and not built (see its README)
 
-To add a project, add an entry to the `projects` array in `components/Work.js`.
+To add a project, add an entry to the `projects` array in `components/data.js`.

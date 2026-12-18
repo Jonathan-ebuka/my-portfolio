@@ -1,3 +1,6 @@
+// ARCHIVED: part of the old portfolio design (Dec 2026). Not used by the site.
+// Kept for reference only; see archive/old-design/README.md.
+
 // Rough, crayon-like scribbled lines used around the hero portrait.
 const paths = [
   "M20 4c-14 40 16 70 2 112s18 74 4 118 14 80 0 124",

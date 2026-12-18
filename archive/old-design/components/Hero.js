@@ -1,3 +1,6 @@
+// ARCHIVED: part of the old portfolio design (Dec 2026). Not used by the site.
+// Kept for reference only; see archive/old-design/README.md.
+
 import Image from "next/image";
 import photo from "@/assets/img/jonathan.png";
 import Squiggle from "./Squiggle";

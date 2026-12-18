@@ -1,3 +1,6 @@
+// ARCHIVED: part of the old portfolio design (Dec 2026). Not used by the site.
+// Kept for reference only; see archive/old-design/README.md.
+
 "use client";
 
 // The logo reloads the page and starts from the very top (a fresh load also

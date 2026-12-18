@@ -1,3 +1,6 @@
+// ARCHIVED: part of the old portfolio design (Dec 2026). Not used by the site.
+// Kept for reference only; see archive/old-design/README.md.
+
 import { email, socials } from "./data";
 import Image from "next/image";
 import cherub from "@/assets/img/cherub.png";
