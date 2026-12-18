@@ -33,9 +33,17 @@ export const socials = [
   { label: "Email", href: `mailto:${email}`, external: false },
 ];
 
+// Your name, and the studio name shown in the nav.
+export const name = "Jonathan Okwudili";
+export const studio = "Borderline";
+
+// Where you are: the sidebar shows your local time here.
+export const location = { city: "Lagos", timeZone: "Africa/Lagos" };
+
+// Sidebar links: each id matches a section on the page.
 export const nav = [
-  { id: "home", label: "Home" },
   { id: "work", label: "Work" },
+  { id: "stack", label: "Stack" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
@@ -51,12 +59,13 @@ export { default as photo } from "@/assets/img/jonathan.png";
 
 // Projects, in the order they're shown (shuffled on purpose).
 // `image` is a desktop screenshot (1600x900); `mobile` is a phone screenshot
-// (390x844 at 2x).
+// (390x844 at 2x). `kind` is the short label under each card.
 export const projects = [
   {
     image: wabisabi,
     mobile: wabisabiMobile,
     title: "Wabi Sabi",
+    kind: "Restaurant",
     note: "a site for a restaurant at The Federal Palace Hotel in Lagos.",
     live: "https://wabi-sabi-sooty.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/wabi-sabi",
@@ -65,6 +74,7 @@ export const projects = [
     image: elara,
     mobile: elaraMobile,
     title: "Elara Haus",
+    kind: "Wellness studio",
     note: "a site for an aesthetics, beauty and wellness studio in Lagos.",
     live: "https://elara-xi-fawn.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/elara",
@@ -73,6 +83,7 @@ export const projects = [
     image: fidelity,
     mobile: fidelityMobile,
     title: "Fidelity Banking",
+    kind: "Banking app",
     note: "an online banking app with transfers, bill pay and cards.",
     live: "https://bankin-gilt.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/bankin",
@@ -81,6 +92,7 @@ export const projects = [
     image: kofi,
     mobile: kofiMobile,
     title: "KọFi",
+    kind: "Coffee shop",
     note: "a site for a specialty coffee shop serving fresh juices and clean bites.",
     live: "https://kofi-sigma.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/kofi",
@@ -89,6 +101,7 @@ export const projects = [
     image: interio,
     mobile: interioMobile,
     title: "Interior by Brea",
+    kind: "Interior studio",
     note: "a website for an interior design studio in Lagos.",
     live: "https://interio-bybrea.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/interio_bybrea",
@@ -97,6 +110,7 @@ export const projects = [
     image: thepod,
     mobile: thepodMobile,
     title: "The Pod",
+    kind: "Photography studio",
     note: "a site for a minimalist photography studio in Lekki, Lagos.",
     live: "https://thepod-mocha.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/thepod",
@@ -105,6 +119,7 @@ export const projects = [
     image: slyko,
     mobile: slykoMobile,
     title: "Slyko Living",
+    kind: "Furniture store",
     note: "an online furniture store with a shop and cart.",
     live: "https://slyko-living.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/my-bank-app",
@@ -113,6 +128,7 @@ export const projects = [
     image: peniel,
     mobile: penielMobile,
     title: "Peniel Makambo",
+    kind: "Stylist portfolio",
     note: "a portfolio site for a fashion stylist based in Ireland.",
     live: "https://peniel-r21a.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/peniel",
