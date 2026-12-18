@@ -11,7 +11,7 @@ export default function Hero() {
       <h1>
         <span className="hero__eyebrow">I&apos;m {name}</span>
         <span className="hero__title">
-          <span className="ink">Front-end developer,</span> <HeroClock />
+          <span className="ink">Product engineer,</span> <HeroClock />
           <br />
           building websites that look as good as the <FaceChip /> businesses behind them.
         </span>

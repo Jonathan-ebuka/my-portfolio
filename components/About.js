@@ -15,8 +15,8 @@ export default function About() {
 
       <div className="prose">
         <p>
-          I&apos;m a front-end developer with {experience.years} years of experience building websites and web apps,
-          mostly for small businesses: restaurants, cafés, wellness and photography studios, interior designers and
+          I&apos;m a product engineer with {experience.years} years of experience taking websites and web apps from
+          first design to launch, front end and back end, mostly for small businesses: restaurants, cafés, wellness and photography studios, interior designers and
           online shops.
         </p>
         <p>

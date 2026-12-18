@@ -5,9 +5,9 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
 
 export const metadata = {
-  title: "Jonathan Okwudili — Front-end Developer",
+  title: "Jonathan Okwudili — Product Engineer",
   description:
-    "Portfolio of Jonathan Okwudili, front-end developer with 4 years of experience, open to full-time roles and freelance projects.",
+    "Portfolio of Jonathan Okwudili, product engineer with 4 years of experience, open to full-time roles and freelance projects.",
 };
 
 export const viewport = {
