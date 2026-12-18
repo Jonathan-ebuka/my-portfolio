@@ -3,32 +3,77 @@
 import { useEffect, useRef, useState } from "react";
 import { email, music } from "@/components/data";
 
-const playlistId = music.spotifyPlaylist.match(/playlist\/([A-Za-z0-9]+)/)?.[1];
+const time = (s) => {
+  const t = Math.max(0, Math.round(s || 0));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+};
 
-// Spotify's embed API only loads once per page; this hands it out to whoever asks.
-let spotifyApi;
-function loadSpotify() {
-  if (!spotifyApi) {
-    spotifyApi = new Promise((resolve) => {
-      window.onSpotifyIframeApiReady = resolve;
-      const s = document.createElement("script");
-      s.src = "https://open.spotify.com/embed/iframe-api/v1";
-      s.async = true;
-      document.body.appendChild(s);
-    });
-  }
-  return spotifyApi;
-}
+const Icon = {
+  play: <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor" />,
+  pause: (
+    <g fill="currentColor">
+      <rect x="6.5" y="4.5" width="4" height="15" rx="1.2" />
+      <rect x="13.5" y="4.5" width="4" height="15" rx="1.2" />
+    </g>
+  ),
+  prev: (
+    <g fill="currentColor">
+      <rect x="4.5" y="5" width="2.6" height="14" rx="1" />
+      <path d="M19.5 5.9v12.2a1 1 0 0 1-1.55.83L9 12.83a1 1 0 0 1 0-1.66l8.95-6.1a1 1 0 0 1 1.55.83Z" />
+    </g>
+  ),
+  next: (
+    <g fill="currentColor">
+      <rect x="16.9" y="5" width="2.6" height="14" rx="1" />
+      <path d="M4.5 5.9v12.2a1 1 0 0 0 1.55.83L15 12.83a1 1 0 0 0 0-1.66L6.05 5.07A1 1 0 0 0 4.5 5.9Z" />
+    </g>
+  ),
+  shuffle: (
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H21" />
+      <path d="M3 17h3.5c1.4 0 2.4-.5 3.3-1.4M14.2 8.4c.9-.9 1.9-1.4 3.3-1.4H21" />
+      <path d="m18 4 3 3-3 3M18 14l3 3-3 3" />
+    </g>
+  ),
+  repeat: (
+    <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 6h8a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-5" />
+      <path d="M13.5 14.5 11 17l2.5 2.5" />
+      <path d="M8 17H8a4 4 0 0 1-4-4v-3a4 4 0 0 1 4-4" />
+    </g>
+  ),
+  add: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 7.5v9M7.5 12h9" />
+    </g>
+  ),
+};
 
-// A small black pill in the header, like a phone's dynamic island. Tap it to
-// open your playlist. The music
-// keeps playing when the card is closed, and the bars move while it does.
-export default function Island() {
+const Svg = ({ name, size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    {Icon[name]}
+  </svg>
+);
+
+// A black pill in the header, like a phone's dynamic island. Tap it and it
+// opens into a music player for your daily playlist: cover, title, a progress
+// bar and the usual controls. Visitors hear each song's 30-second preview,
+// with no sign-in; the + opens the full playlist in Spotify.
+export default function Island({ playlist }) {
+  const tracks = playlist?.tracks ?? [];
   const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [pos, setPos] = useState(0);
+  const [len, setLen] = useState(30);
   const ref = useRef(null);
-  const player = useRef(null);
-  const started = useRef(false);
+  const audio = useRef(null);
+  const bar = useRef(null);
+  const stepRef = useRef(null);
+  const track = tracks[index];
 
   useEffect(() => {
     if (!open) return;
@@ -43,53 +88,208 @@ export default function Island() {
     };
   }, [open]);
 
-  // Load the Spotify player the first time the card opens.
+  // Lock-screen and headphone controls, where the browser supports them.
   useEffect(() => {
-    if (!open || !playlistId || started.current) return;
-    started.current = true;
-    loadSpotify().then((IFrameAPI) => {
-      IFrameAPI.createController(
-        player.current,
-        { uri: `spotify:playlist:${playlistId}`, width: "100%", height: 152, theme: "dark" },
-        (controller) => controller.addListener("playback_update", (e) => setPlaying(!e.data.isPaused))
-      );
+    if (!track || !("mediaSession" in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.artist,
+      album: playlist.name,
+      artwork: track.cover ? [{ src: track.cover, sizes: "300x300", type: "image/jpeg" }] : [],
     });
-  }, [open]);
+    navigator.mediaSession.setActionHandler("previoustrack", () => stepRef.current?.(-1));
+    navigator.mediaSession.setActionHandler("nexttrack", () => stepRef.current?.(1));
+  });
 
-  // Without a playlist the bars always dance; with one, only while it plays.
-  const dancing = !playlistId || playing;
+  if (!tracks.length) return <Pill open={open} setOpen={setOpen} dancing fallback />;
+
+  const go = (i, autoplay = playing) => {
+    const a = audio.current;
+    setIndex(i);
+    setPos(0);
+    a.src = tracks[i].preview;
+    if (autoplay) a.play().catch(() => setPlaying(false));
+  };
+
+  const step = (dir) => {
+    if (dir < 0 && audio.current.currentTime > 3) {
+      audio.current.currentTime = 0;
+      return;
+    }
+    if (shuffle && tracks.length > 1) {
+      let i = index;
+      while (i === index) i = Math.floor(Math.random() * tracks.length);
+      return go(i);
+    }
+    go((index + dir + tracks.length) % tracks.length);
+  };
+
+  const toggle = () => {
+    const a = audio.current;
+    if (!a.src) a.src = track.preview;
+    if (a.paused) a.play().catch(() => setPlaying(false));
+    else a.pause();
+  };
+
+  const seek = (e) => {
+    const r = bar.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    if (audio.current.src) audio.current.currentTime = x * len;
+    setPos(x * len);
+  };
+
+  const ended = () => {
+    const last = !shuffle && index === tracks.length - 1;
+    if (last && !repeat) {
+      setPlaying(false);
+      go(0, false);
+    } else step(1);
+  };
+
+  stepRef.current = step;
+
+  const progress = len ? (pos / len) * 100 : 0;
 
   return (
     <div className={`island${open ? " is-open" : ""}${playing ? " is-playing" : ""}`} ref={ref}>
-      <button
-        type="button"
-        className="island__pill"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={playlistId ? (playing ? "Now playing. Open the player" : "Open the music player") : "Start a project"}
-      >
-        <span className="island__dot" aria-hidden="true" />
-        <span className={`island__bars${dancing ? " is-dancing" : ""}`} aria-hidden="true">
-          {Array.from({ length: 9 }, (_, i) => (
-            <i key={i} style={{ animationDelay: `${(i * 0.13) % 0.9}s` }} />
-          ))}
-        </span>
-      </button>
+      <Pill open={open} setOpen={setOpen} dancing={playing} cover={track.cover} />
+
+      <audio
+        ref={audio}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setLen(e.currentTarget.duration || 30)}
+        onEnded={ended}
+      />
 
       {/* kept on the page while closed, so the music doesn't stop */}
-      <div className="island__card" aria-hidden={!open} inert={!open}>
-        {playlistId ? (
-          <>
-            <p className="island__music">{music.title}</p>
-            <div className="island__player">
-              <div ref={player} />
-            </div>
-          </>
-        ) : (
-          <a href={`mailto:${email}`} className="island__cta">
-            Start a project
+      <div
+        className="player"
+        style={{ "--tint": track.color }}
+        aria-hidden={!open}
+        inert={!open}
+        role="region"
+        aria-label={music.title}
+      >
+        <p className="player__label">{music.title}</p>
+
+        <div className="player__top">
+          {track.cover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="player__cover" src={track.cover} alt="" width="56" height="56" />
+          ) : (
+            <span className="player__cover" />
+          )}
+          <div className="player__meta">
+            <p className="player__title">{track.title}</p>
+            <p className="player__artist">{track.artist}</p>
+          </div>
+          <a
+            className="player__icon player__add"
+            href={playlist.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open the full playlist in Spotify"
+          >
+            <Svg name="add" size={30} />
           </a>
-        )}
+        </div>
+
+        <div
+          className="player__bar"
+          ref={bar}
+          role="slider"
+          tabIndex={0}
+          aria-label="Seek"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(len)}
+          aria-valuenow={Math.round(pos)}
+          aria-valuetext={`${time(pos)} of ${time(len)}`}
+          style={{ "--p": `${progress}%` }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            seek(e);
+          }}
+          onPointerMove={(e) => e.buttons && seek(e)}
+          onKeyDown={(e) => {
+            const d = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
+            if (d && audio.current.src) audio.current.currentTime = Math.min(len, Math.max(0, pos + d));
+          }}
+        >
+          <span className="player__fill" />
+          <span className="player__knob" />
+        </div>
+        <div className="player__times">
+          <span>{time(pos)}</span>
+          <span>-{time(len - pos)}</span>
+        </div>
+
+        <div className="player__controls">
+          <button
+            type="button"
+            className={`player__icon player__toggle${shuffle ? " is-on" : ""}`}
+            onClick={() => setShuffle((s) => !s)}
+            aria-pressed={shuffle}
+            aria-label="Shuffle"
+          >
+            <Svg name="shuffle" />
+          </button>
+          <button type="button" className="player__icon" onClick={() => step(-1)} aria-label="Previous song">
+            <Svg name="prev" size={30} />
+          </button>
+          <button type="button" className="player__play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+            <Svg name={playing ? "pause" : "play"} size={30} />
+          </button>
+          <button type="button" className="player__icon" onClick={() => step(1)} aria-label="Next song">
+            <Svg name="next" size={30} />
+          </button>
+          <button
+            type="button"
+            className={`player__icon player__toggle${repeat ? " is-on" : ""}`}
+            onClick={() => setRepeat((r) => !r)}
+            aria-pressed={repeat}
+            aria-label="Repeat playlist"
+          >
+            <Svg name="repeat" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Pill({ open, setOpen, dancing, cover, fallback }) {
+  const pill = (
+    <button
+      type="button"
+      className="island__pill"
+      onClick={() => setOpen((o) => !o)}
+      aria-expanded={open}
+      aria-label={fallback ? "Start a project" : dancing ? "Now playing. Open the player" : music.title}
+    >
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="island__thumb" src={cover} alt="" width="20" height="20" />
+      ) : (
+        <span className="island__dot" aria-hidden="true" />
+      )}
+      <span className={`island__bars${dancing ? " is-dancing" : ""}`} aria-hidden="true">
+        {Array.from({ length: 9 }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${(i * 0.13) % 0.9}s` }} />
+        ))}
+      </span>
+    </button>
+  );
+  if (!fallback) return pill;
+  return (
+    <div className={`island${open ? " is-open" : ""}`}>
+      {pill}
+      <div className="player player--cta" aria-hidden={!open} inert={!open}>
+        <a href={`mailto:${email}`} className="island__cta">
+          Start a project
+        </a>
       </div>
     </div>
   );

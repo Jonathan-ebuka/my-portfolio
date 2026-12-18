@@ -10,7 +10,7 @@ import Island from "@/components/Island";
 
 // Your name on the left, the island and theme switch in the middle-ish,
 // and on smaller screens a menu button that opens the section links.
-export default function Header() {
+export default function Header({ playlist }) {
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
 
@@ -29,7 +29,7 @@ export default function Header() {
 
       <div className="header__middle">
         <ThemeToggle className="round-btn--dark" />
-        <Island />
+        <Island playlist={playlist} />
       </div>
 
       <div className="header__right">

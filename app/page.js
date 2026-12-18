@@ -7,11 +7,15 @@ import Stack from "@/components/Stack";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import { music } from "@/components/data";
+import { getPlaylist } from "@/lib/playlist";
 
-export default function Page() {
+export default async function Page() {
+  const playlist = await getPlaylist(music.spotifyPlaylist);
+
   return (
     <>
-      <Header />
+      <Header playlist={playlist} />
       <Sidebar />
       <main className="main">
         <Hero />
