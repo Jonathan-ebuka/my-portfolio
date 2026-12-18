@@ -1,4 +1,4 @@
-import { name, experience, availability } from "@/components/data";
+import { name } from "@/components/data";
 import HeroClock from "@/components/HeroClock";
 import FaceChip from "@/components/FaceChip";
 
@@ -11,14 +11,11 @@ export default function Hero() {
         <span className="hero__title">
           <span className="ink">Product engineer,</span> <HeroClock />
           <br />
-          building websites and apps that look as good as the <FaceChip /> businesses behind them.
+          making software that&apos;s fast, considered and <FaceChip /> quietly smart.
         </span>
       </h1>
 
-      <p className="hero__intro">
-        For {experience.years} years I&apos;ve been designing and building websites and apps for restaurants,
-        studios and shops: fast, careful about the details, and easy for the owners to love. {availability}.
-      </p>
+      <p className="hero__intro">I design, build and ship, end to end. Selectively available.</p>
     </section>
   );
 }

@@ -7,7 +7,7 @@ const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swa
 export const metadata = {
   title: "Jonathan Okwudili — Product Engineer",
   description:
-    "Portfolio of Jonathan Okwudili, product engineer with 4 years of experience, open to full-time roles and freelance projects.",
+    "Jonathan Okwudili, product engineer: making software that's fast, considered and quietly smart. I design, build and ship, end to end.",
 };
 
 export const viewport = {
