@@ -782,7 +782,7 @@ button {
 
 .work-card__frame {
   position: relative;
-  aspect-ratio: 144 / 205;
+  aspect-ratio: 24 / 41; /* 20% taller than 144 / 205 */
   border-radius: 32px;
   overflow: hidden;
   background: var(--card);
