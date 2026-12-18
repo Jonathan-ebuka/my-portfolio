@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { availability, email, music } from "@/components/data";
-import useLocalTime from "@/components/useLocalTime";
+import { email, music } from "@/components/data";
 
 const playlistId = music.spotifyPlaylist.match(/playlist\/([A-Za-z0-9]+)/)?.[1];
 
@@ -22,7 +21,7 @@ function loadSpotify() {
 }
 
 // A small black pill in the header, like a phone's dynamic island. Tap it to
-// open a card with the time, your availability and your playlist. The music
+// open your playlist. The music
 // keeps playing when the card is closed, and the bars move while it does.
 export default function Island() {
   const [open, setOpen] = useState(false);
@@ -30,7 +29,6 @@ export default function Island() {
   const ref = useRef(null);
   const player = useRef(null);
   const started = useRef(false);
-  const t = useLocalTime();
 
   useEffect(() => {
     if (!open) return;
@@ -68,7 +66,7 @@ export default function Island() {
         className="island__pill"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={playlistId ? (playing ? "Now playing. Open the player" : "Open the music player") : "Availability"}
+        aria-label={playlistId ? (playing ? "Now playing. Open the player" : "Open the music player") : "Start a project"}
       >
         <span className="island__dot" aria-hidden="true" />
         <span className={`island__bars${dancing ? " is-dancing" : ""}`} aria-hidden="true">
@@ -80,15 +78,6 @@ export default function Island() {
 
       {/* kept on the page while closed, so the music doesn't stop */}
       <div className="island__card" aria-hidden={!open} inert={!open}>
-        <p className="island__greet">
-          {t?.greeting ?? "Hello"}
-          <span>{t?.short}</span>
-        </p>
-        <p className="island__status">
-          <span className="island__dot" aria-hidden="true" />
-          {availability}
-        </p>
-
         {playlistId ? (
           <>
             <p className="island__music">{music.title}</p>
