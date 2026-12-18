@@ -5,9 +5,6 @@ import Image from "next/image";
 import { projects } from "@/components/data";
 import { ArrowIcon } from "@/components/Icons";
 
-// Each card gets its own bright accent for its tag and bottom panel.
-const accents = ["#fff35c", "#b9a7ff", "#9fe6ff", "#ffb8dc", "#c9f56b", "#ffc78f", "#a6f0c6", "#ffd1a6"];
-
 // A centred carousel of tall cards. The card in the middle is sharp; the ones
 // either side shrink and blur, easing into focus as they slide to the centre.
 export default function Work() {
@@ -89,7 +86,6 @@ export default function Work() {
           <li
             key={p.title}
             className={`work-card${i === active ? " is-active" : ""}`}
-            style={{ "--accent": accents[i % accents.length] }}
             onClickCapture={(e) => {
               // a card off to the side slides to the centre first
               if (i !== active) {
@@ -99,28 +95,26 @@ export default function Work() {
               }
             }}
           >
-            <Image src={p.mobile} alt={`${p.title} on a phone`} className="work-card__img" sizes="(max-width: 1023px) 75vw, 320px" />
-
-            <span className="work-card__tag">
-              <i aria-hidden="true" />
-              {p.kind}
-            </span>
-
-            <div className="work-card__panel">
-              <h3>
-                <a href={p.live} target="_blank" rel="noopener noreferrer" className="work-card__link" tabIndex={i === active ? 0 : -1}>
-                  {p.title}
-                </a>
-              </h3>
-              <p className="work-card__meta">
-                <span>
-                  Visit site <ArrowIcon />
-                </span>
-                <a href={p.repo} target="_blank" rel="noopener noreferrer" tabIndex={i === active ? 0 : -1}>
-                  Code <ArrowIcon />
-                </a>
-              </p>
-            </div>
+            <a
+              href={p.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="work-card__frame"
+              aria-label={`Visit ${p.title}`}
+              tabIndex={i === active ? 0 : -1}
+            >
+              <Image src={p.mobile} alt="" className="work-card__img" sizes="(max-width: 1023px) 75vw, 320px" />
+            </a>
+            <a
+              href={p.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="work-card__visit"
+              tabIndex={i === active ? 0 : -1}
+              aria-label={`Visit the ${p.title} site`}
+            >
+              Visit site <ArrowIcon />
+            </a>
           </li>
         ))}
       </ul>
