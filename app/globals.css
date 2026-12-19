@@ -1404,7 +1404,7 @@ body::after {
   transform: rotate(-4deg);
 }
 
-/* toolkit: plain grey tiles, rounded like the work cards, centred */
+/* toolkit: plain grey tiles, centred; each opens to a line of tools */
 .toolkit {
   margin-inline: auto;
 }
@@ -1420,7 +1420,7 @@ body::after {
 }
 
 .tiles > li {
-  border-radius: 24px;
+  border-radius: 12px;
   background: #f0f0f0;
   color: #111;
   transition: background 0.25s;
@@ -1457,7 +1457,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 26px;
+  padding: 20px 22px;
   font-size: 17px;
   letter-spacing: -0.015em;
   cursor: pointer;
@@ -1488,35 +1488,16 @@ body::after {
   transform: rotate(45deg);
 }
 
-.tiles__note {
-  margin-top: -8px;
-  padding: 0 26px 12px;
-  font-size: 14px;
-  color: #777;
+.tiles__list {
+  margin-top: -6px;
+  padding: 0 22px 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #666;
 }
 
-.tiles__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 26px 24px;
-}
-
-.tiles__chips li {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #fff;
-  font-size: 13px;
-  color: #333;
-}
-
-[data-theme="dark"] .tiles__note {
-  color: #8e8e8e;
-}
-
-[data-theme="dark"] .tiles__chips li {
-  background: #2a2a2a;
-  color: #d6d6d6;
+[data-theme="dark"] .tiles__list {
+  color: #9a9a9a;
 }
 
 /* contact */

@@ -26,12 +26,7 @@ export default function Stack() {
                   <PlusIcon />
                 </span>
               </summary>
-              <p className="tiles__note">{g.note}</p>
-              <ul className="tiles__chips">
-                {g.items.map((i) => (
-                  <li key={i}>{i}</li>
-                ))}
-              </ul>
+              <p className="tiles__list">{g.items.join(", ")}</p>
             </details>
           </li>
         ))}
