@@ -7,6 +7,30 @@ import { projects } from "@/components/data";
 const SLIDE_MS = 4500;
 const SLIDES = 2; // the phone view, then the desktop view
 
+// True once the page has finished loading and had a moment to breathe, so the
+// first play() isn't fired in the middle of page load.
+let settledOnce = false;
+function useSettled() {
+  const [ok, setOk] = useState(settledOnce);
+  useEffect(() => {
+    if (ok) return;
+    let t;
+    const go = () => {
+      t = setTimeout(() => {
+        settledOnce = true;
+        setOk(true);
+      }, 1400);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("load", go);
+    };
+  }, [ok]);
+  return ok;
+}
+
 // One tall card. It opens the live site, and while it's the one in focus it
 // flips between the phone and desktop views, with dots and a play/pause ring.
 function Card({ p, i, active, onPick }) {
@@ -32,15 +56,35 @@ function Card({ p, i, active, onPick }) {
   const running = isActive && playing && visible;
 
   // The phone view is a screen recording. It plays from the start each time its
-  // slide comes round, and the slideshow moves on when it ends. If the phone
-  // won't autoplay it (Low Power Mode), the card falls back to the timer.
+  // slide comes round, and the slideshow moves on when it ends.
+  //
+  // Started the way iPhone Safari is happiest with (and the way adenekan.me
+  // does it): nothing loads until it's needed, the first play waits until the
+  // page has settled, and if the phone says no it simply asks again the next
+  // time anything happens (a scroll, a touch, the video becoming ready).
+  // If it never starts, the slideshow carries on on its timer.
   const video = useRef(null);
   const [videoMs, setVideoMs] = useState(SLIDE_MS);
-  const [stuck, setStuck] = useState(false);
+  const [rolling, setRolling] = useState(false); // the video is actually moving
+  const [debug, setDebug] = useState(null);
   const lastRun = useRef("");
-  const isActiveRef = useRef(isActive);
-  isActiveRef.current = isActive;
-  const onVideo = !!p.video && !stuck && slide === 0;
+  const settled = useSettled();
+  const onVideo = !!p.video && slide === 0;
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    if (/[?&]debug/.test(location.search)) {
+      const show = (ev) =>
+        setDebug(`${ev?.type || "-"} rs${v.readyState} ns${v.networkState} ${v.paused ? "paused" : "moving"} t${v.currentTime.toFixed(1)} ${v.error ? "err" + v.error.code : ""} ${v.dataset.why || ""}`);
+      const evs = ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing", "pause", "waiting", "stalled", "suspend", "error", "ended"];
+      evs.forEach((e) => v.addEventListener(e, show));
+      show();
+      return () => evs.forEach((e) => v.removeEventListener(e, show));
+    }
+  }, []);
 
   useEffect(() => {
     const v = video.current;
@@ -49,59 +93,55 @@ function Card({ p, i, active, onPick }) {
       v.pause();
       return;
     }
-    if (stuck) return;
+    if (!settled) return;
     const run = `${slide}-${tick}`;
-    if (lastRun.current !== run || v.ended) v.currentTime = 0;
-    lastRun.current = run;
-    v.muted = true;
-    const go = v.play();
-    if (go)
-      go.catch((err) => {
-        if (err?.name !== "NotAllowedError") return;
-        // blocked (Low Power Mode): show the still, not the video's first frame
-        v.load();
-        setStuck(true);
-      });
-  }, [running, slide, tick, stuck]);
-
-  // A touch counts as permission. On the visitor's first tap or swipe, start
-  // the video inside that touch, so the phone lets it play from then on.
-  useEffect(() => {
-    if (!stuck) return;
-    const wake = () => {
-      const v = video.current;
-      if (!v) return;
+    if (lastRun.current !== run) {
+      if (v.readyState > 0 && v.currentTime > 0) v.currentTime = 0;
+      lastRun.current = run;
+    }
+    const ask = () => {
+      if (!v.paused && !v.ended) return;
       v.muted = true;
-      const go = v.play();
-      if (!go) return;
-      go.then(() => {
-        if (!isActiveRef.current) {
-          v.pause();
-          v.load();
-        }
-        lastRun.current = "";
-        setStuck(false);
-      }).catch(() => {});
+      const pr = v.play();
+      if (pr)
+        pr.then(() => (v.dataset.why = "")).catch((err) => {
+          v.dataset.why = err?.name || "refused";
+          setDebug((d) => (d === null ? null : `${d} · ${v.dataset.why}`));
+        });
+    };
+    ask();
+    let last = 0;
+    const again = () => {
+      const now = Date.now();
+      if (now - last < 250) return;
+      last = now;
+      ask();
     };
     const opts = { capture: true, passive: true };
-    document.addEventListener("touchend", wake, opts);
-    document.addEventListener("click", wake, opts);
+    const on = ["touchstart", "touchend", "click", "scroll"];
+    on.forEach((e) => window.addEventListener(e, again, opts));
+    v.addEventListener("canplay", ask);
+    v.addEventListener("loadeddata", ask);
     return () => {
-      document.removeEventListener("touchend", wake, opts);
-      document.removeEventListener("click", wake, opts);
+      on.forEach((e) => window.removeEventListener(e, again, opts));
+      v.removeEventListener("canplay", ask);
+      v.removeEventListener("loadeddata", ask);
     };
-  }, [stuck]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, slide, tick, settled]);
 
+  // the timer runs unless the video is visibly playing (then its end moves on)
   useEffect(() => {
-    if (!running || onVideo) return;
+    if (!running || (onVideo && rolling)) return;
     const id = setTimeout(() => {
       setSlide((s) => (s + 1) % SLIDES);
       setTick((t) => t + 1);
-    }, SLIDE_MS);
+    }, onVideo ? SLIDE_MS + 1500 : SLIDE_MS);
     return () => clearTimeout(id);
-  }, [running, slide, tick, onVideo]);
+  }, [running, slide, tick, onVideo, rolling]);
 
   const ended = () => {
+    setRolling(false);
     if (!running || slide !== 0) return;
     setSlide(1);
     setTick((t) => t + 1);
@@ -137,17 +177,20 @@ function Card({ p, i, active, onPick }) {
           {p.video ? (
             <video
               ref={video}
-              src={p.video}
               poster={p.poster}
               className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
               muted
               playsInline
-              preload={isActive ? "auto" : "metadata"}
+              preload="none"
               disablePictureInPicture
               aria-hidden="true"
               onLoadedMetadata={(e) => setVideoMs(Math.round(e.currentTarget.duration * 1000) || SLIDE_MS)}
+              onPlaying={() => setRolling(true)}
+              onPause={() => setRolling(false)}
               onEnded={ended}
-            />
+            >
+              <source src={p.video} type="video/mp4" />
+            </video>
           ) : (
             <Image
               src={p.mobile}
@@ -163,6 +206,8 @@ function Card({ p, i, active, onPick }) {
             sizes="(max-width: 1023px) 80vw, 360px"
           />
         </a>
+
+        {debug !== null && isActive && <p className="work-card__debug">{debug}</p>}
 
         <div className="work-card__controls">
           <span className="dots">
@@ -190,7 +235,7 @@ function Card({ p, i, active, onPick }) {
                 cy="12"
                 r="10.5"
                 key={`${slide}-${tick}`}
-                style={{ animationDuration: `${onVideo ? videoMs : SLIDE_MS}ms` }}
+                style={{ animationDuration: `${onVideo && rolling ? videoMs : onVideo ? SLIDE_MS + 1500 : SLIDE_MS}ms` }}
               />
             </svg>
             <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
