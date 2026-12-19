@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { name, photo } from "@/components/data";
 import ThemeSwitch from "@/components/ThemeSwitch";
-import Jack from "@/components/Jack";
+import Stack3D from "@/components/Stack3D";
 
 export default function Hero() {
   return (
@@ -13,7 +13,7 @@ export default function Hero() {
           Product <ThemeSwitch /> engineer
         </span>{" "}
         <span className="hero__line">
-          making <Jack /> software
+          making <Stack3D /> software
         </span>{" "}
         <span className="hero__line">
           <span>fast, considered</span>{" "}
