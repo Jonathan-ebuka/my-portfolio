@@ -38,6 +38,8 @@ function Card({ p, i, active, onPick }) {
   const [videoMs, setVideoMs] = useState(SLIDE_MS);
   const [stuck, setStuck] = useState(false);
   const lastRun = useRef("");
+  const isActiveRef = useRef(isActive);
+  isActiveRef.current = isActive;
   const onVideo = !!p.video && !stuck && slide === 0;
 
   useEffect(() => {
@@ -51,9 +53,44 @@ function Card({ p, i, active, onPick }) {
     const run = `${slide}-${tick}`;
     if (lastRun.current !== run || v.ended) v.currentTime = 0;
     lastRun.current = run;
+    v.muted = true;
     const go = v.play();
-    if (go) go.catch(() => setStuck(true));
+    if (go)
+      go.catch((err) => {
+        if (err?.name !== "NotAllowedError") return;
+        // blocked (Low Power Mode): show the still, not the video's first frame
+        v.load();
+        setStuck(true);
+      });
   }, [running, slide, tick, stuck]);
+
+  // A touch counts as permission. On the visitor's first tap or swipe, start
+  // the video inside that touch, so the phone lets it play from then on.
+  useEffect(() => {
+    if (!stuck) return;
+    const wake = () => {
+      const v = video.current;
+      if (!v) return;
+      v.muted = true;
+      const go = v.play();
+      if (!go) return;
+      go.then(() => {
+        if (!isActiveRef.current) {
+          v.pause();
+          v.load();
+        }
+        lastRun.current = "";
+        setStuck(false);
+      }).catch(() => {});
+    };
+    const opts = { capture: true, passive: true };
+    document.addEventListener("touchend", wake, opts);
+    document.addEventListener("click", wake, opts);
+    return () => {
+      document.removeEventListener("touchend", wake, opts);
+      document.removeEventListener("click", wake, opts);
+    };
+  }, [stuck]);
 
   useEffect(() => {
     if (!running || onVideo) return;
