@@ -1452,30 +1452,6 @@ body::after {
   color: var(--grey-1);
 }
 
-.about__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 28px;
-  font-size: 14px;
-}
-
-.about__foot a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.signature {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-hand), cursive;
-  font-size: 24px;
-  color: var(--grey-1);
-  transform: rotate(-4deg);
-}
-
 /* toolkit: plain grey tiles, centred; each opens to a line of tools */
 .toolkit {
   margin-inline: auto;
