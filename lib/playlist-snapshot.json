@@ -1,46 +1,110 @@
 {
-  "name": "Top 10.",
-  "url": "https://music.youtube.com/playlist?list=PLcm5nkl8CEQk",
+  "name": "Hola mami",
+  "url": "https://open.spotify.com/playlist/1IlY0KpCr9JiguRGImegb6",
   "tracks": [
     {
-      "id": "JTvxQFM47B8",
+      "id": "2aerPJ594vJMo0lK0hHGRO",
+      "title": "In Love",
+      "artist": "Kid Cudi",
+      "preview": "https://p.scdn.co/mp3-preview/bd544f2bacfa5b81ec4d00a32bb9e4b2efb50d99",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0271cecf4c653a4bad539da13d",
+      "color": "rgb(145, 22, 118)"
+    },
+    {
+      "id": "3tkxfORwPo2zydAf25YFOc",
+      "title": "Care",
+      "artist": "Sonder",
+      "preview": "https://p.scdn.co/mp3-preview/b4f39e07fd4ef1b6f5a991e259c000ec4e9337ea",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d02b7127abecfb4ba3cc5b0d",
+      "color": "rgb(56, 56, 56)"
+    },
+    {
+      "id": "4fxwbUSI6jF4XdnvCUVG97",
+      "title": "You're the One",
+      "artist": "Elaine",
+      "preview": "https://p.scdn.co/mp3-preview/a93ba56684f1200712974700db1e6d76a91b072c",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d2a464ab9dea4415a4bb8c96",
+      "color": "rgb(73, 88, 58)"
+    },
+    {
+      "id": "1WVYtRDj1phw8W8YClYglD",
+      "title": "Adore U",
+      "artist": "Khalid",
+      "preview": "https://p.scdn.co/mp3-preview/d5858059eadf6a2c44685f17138eae0df02f7a16",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0247c21fe9770039cadd01aed6",
+      "color": "rgb(83, 83, 83)"
+    },
+    {
+      "id": "5hJFhO9dvhJoDvUZZ9iWSw",
+      "title": "Adorn",
+      "artist": "Miguel",
+      "preview": "https://p.scdn.co/mp3-preview/026e82b4f5792e50f8a0aa0a53d7b8a46feeb235",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0225c5ef1f91a7c42310842be1",
+      "color": "rgb(96, 64, 64)"
+    },
+    {
+      "id": "0oXIT5ZB6WpE9W3SzsuBmW",
+      "title": "Blue Dream",
+      "artist": "Jhené Aiko",
+      "preview": "https://p.scdn.co/mp3-preview/d8af3f82fa68a917428b6e6d5ef1019dcb2e5c6f",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0210bca8bfac151b34514ced83",
+      "color": "rgb(0, 91, 104)"
+    },
+    {
+      "id": "5nkUIVKqOqdpB6ApKgEMkv",
+      "title": "Stay Ready (What A Life)",
+      "artist": "Jhené Aiko, Kendrick Lamar",
+      "preview": "https://p.scdn.co/mp3-preview/0422233b01e96c740ab79ed11af76ab4a86a5710",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a0fa057b8ad3f3c4969f0c97",
+      "color": "rgb(64, 88, 88)"
+    },
+    {
+      "id": "0JXXNGljqupsJaZsgSbMZV",
+      "title": "Sure Thing",
+      "artist": "Miguel",
+      "preview": "https://p.scdn.co/mp3-preview/ac9e92e0be540fba0672949205955fe682862b3b",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02d5a8395b0d80b8c48a5d851c",
+      "color": "rgb(155, 26, 28)"
+    },
+    {
+      "id": "4BhGTc3Cgay2U1QcTS7vQe",
       "title": "Fire & Desire",
       "artist": "Drake",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/83/48/88/83488858-06c2-8d4b-a732-08e49763c0c5/mzaf_3969606103688679324.plus.aac.p.m4a",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/95/f5/87/95f587f7-21c3-d5f9-d81a-4350f9caa020/16UMGIM27643.rgb.jpg/600x600bb.jpg",
-      "color": "rgb(90, 20, 24)"
+      "preview": "https://p.scdn.co/mp3-preview/4a3bb5a298adbe72879c77f76828db139c693831",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029416ed64daf84936d89e671c",
+      "color": "rgb(76, 84, 92)"
     },
     {
-      "id": "flM8-rR0_O8",
-      "title": "Too Fast",
-      "artist": "Sonder",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4a/8d/53/4a8d5375-a3d0-845f-8931-730872a37f72/mzaf_5485852263527981729.plus.aac.p.m4a",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c5/52/cc/c552ccaf-250a-5902-02fe-72d8a5ada0df/818010021676_cover.jpg/600x600bb.jpg",
-      "color": "rgb(90, 20, 24)"
+      "id": "34xTFwjPQ1dC6uJmleno7x",
+      "title": "Godspeed",
+      "artist": "Frank Ocean",
+      "preview": "https://p.scdn.co/mp3-preview/9a87fcae1c0166a31f78997b87e8d5c28747734f",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c5649add07ed3720be9d5526",
+      "color": "rgb(83, 83, 83)"
     },
     {
-      "id": "XqVJ76jFMD0",
-      "title": "All Time Low",
-      "artist": "Jon Bellion",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f5/cd/d4/f5cdd4f3-0fbe-e2bc-f055-9ceeec7d0bf7/mzaf_6041186724678298887.plus.aac.p.m4a",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4a/30/17/4a30179d-484f-275f-5572-bb8a5aebdab2/16UMGIM34404.rgb.jpg/600x600bb.jpg",
-      "color": "rgb(90, 20, 24)"
+      "id": "4kJT7Yj6Za01KfKHjb7mZE",
+      "title": "Fall in Love with You.",
+      "artist": "Montell Fish",
+      "preview": "https://p.scdn.co/mp3-preview/7a78407634a66fc66cbd49f57c524082170c76e0",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0238900c29071fe12d7a0a13cc",
+      "color": "rgb(0, 85, 139)"
     },
     {
-      "id": "Zk5JeGjBkZs",
-      "title": "Bank On It",
-      "artist": "Burna Boy",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/11/2d/e9112d1f-eb11-9f3b-d63a-458423bce479/mzaf_18226967539028122945.plus.aac.p.m4a",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/e7/9d/14e79dd1-0e79-0122-da16-765d0b3dc559/075679807311.jpg/600x600bb.jpg",
-      "color": "rgb(90, 20, 24)"
+      "id": "55nlbqqFVnSsArIeYSQlqx",
+      "title": "You & I (Nobody in the World)",
+      "artist": "John Legend",
+      "preview": "https://p.scdn.co/mp3-preview/ace3db0e91cc9bdc8744654f780d8e5c60e24848",
+      "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02bdcc3b587b5249932bc415c2",
+      "color": "rgb(158, 0, 23)"
     },
     {
-      "id": "nI3FuspP4gg",
-      "title": "lost souls",
-      "artist": "Baby Keem",
-      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dd/b2/34/ddb2343c-e05e-a2f6-a1eb-07c0cbbc1852/mzaf_11915238600366551576.plus.aac.p.m4a",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c5/28/0e/c5280eeb-0a5e-9906-3bcf-0cebfe06e318/886449597543.jpg/600x600bb.jpg",
-      "color": "rgb(90, 20, 24)"
+      "id": "4HwDCXsMBC7SUdp2WT4MZP",
+      "title": "Into It",
+      "artist": "Chase Atlantic",
+      "preview": "https://p.scdn.co/mp3-preview/5358ceaf2d2c7ed75ba8ac6aed65011af3065ab9",
+      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e025a0c2870f4f309e382d1fad6",
+      "color": "rgb(96, 0, 0)"
     }
   ]
 }

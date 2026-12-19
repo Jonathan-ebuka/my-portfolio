@@ -89,6 +89,10 @@ const paths = [
   { ax: 0.36, ay: 0.1, fx: 0.5, fy: 1.3, cx: 0.5, cy: 0.7, band: 2 },
 ];
 
+const iOS = () =>
+  /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
 export default function useMusicVibe({ audio, playing, cover, box, fluid }) {
   const graph = useRef(null); // { ctx, analyser, data }; analyser once we can listen
   const level = useRef({ bands: [0, 0, 0], beat: 0, avg: 0, phase: 0 });
@@ -170,6 +174,15 @@ export default function useMusicVibe({ audio, playing, cover, box, fluid }) {
   // Step one, from the play button's click: wake an audio context (browsers only
   // allow that inside a tap).
   const wake = () => {
+    // tell iOS this is music, so it keeps playing with the screen locked or
+    // another app open
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {}
+    // iPhones pause anything routed through an audio context once you leave
+    // the page, so there the music plays straight out and the colours keep a
+    // calm pulse instead of following the beat
+    if (iOS()) return;
     if (graph.current) return graph.current.ctx.resume?.();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;

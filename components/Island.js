@@ -61,7 +61,7 @@ const Svg = ({ name, size = 24 }) => (
 // A black pill in the header, like a phone's dynamic island. Tap it and it
 // opens into a music player for your daily playlist: cover, title, a progress
 // bar and the usual controls. Visitors hear each song's 30-second preview,
-// with no sign-in; the + opens the full playlist in YouTube Music.
+// with no sign-in; the + opens the full playlist in Spotify.
 export default function Island({ playlist }) {
   const tracks = playlist?.tracks ?? [];
   const [open, setOpen] = useState(false);
@@ -131,8 +131,20 @@ export default function Island({ playlist }) {
       album: playlist.name,
       artwork: track.cover ? [{ src: track.cover, sizes: "300x300", type: "image/jpeg" }] : [],
     });
-    navigator.mediaSession.setActionHandler("previoustrack", () => stepRef.current?.(-1));
-    navigator.mediaSession.setActionHandler("nexttrack", () => stepRef.current?.(1));
+    const ms = navigator.mediaSession;
+    const set = (action, fn) => {
+      try {
+        ms.setActionHandler(action, fn);
+      } catch {}
+    };
+    set("previoustrack", () => stepRef.current?.(-1));
+    set("nexttrack", () => stepRef.current?.(1));
+    set("play", () => audio.current?.play().catch(() => {}));
+    set("pause", () => audio.current?.pause());
+    set("seekto", (e) => {
+      if (audio.current && e.seekTime != null) audio.current.currentTime = e.seekTime;
+    });
+    ms.playbackState = playing ? "playing" : "paused";
   });
 
   if (!tracks.length) return <Pill open={open} setOpen={setOpen} dancing fallback />;
@@ -149,7 +161,7 @@ export default function Island({ playlist }) {
     }
   };
 
-  const step = (dir) => {
+  const step = (dir, autoplay = playing) => {
     if (dir < 0 && audio.current.currentTime > 3) {
       audio.current.currentTime = 0;
       return;
@@ -157,9 +169,9 @@ export default function Island({ playlist }) {
     if (shuffle && tracks.length > 1) {
       let i = index;
       while (i === index) i = Math.floor(Math.random() * tracks.length);
-      return go(i);
+      return go(i, autoplay);
     }
-    go((index + dir + tracks.length) % tracks.length);
+    go((index + dir + tracks.length) % tracks.length, autoplay);
   };
 
   const toggle = () => {
@@ -182,12 +194,16 @@ export default function Island({ playlist }) {
     setPos(x * len);
   };
 
+  // when a song ends the next one starts by itself, round the playlist and back
+  // to the top, so the music keeps going; with repeat on, the same song again
   const ended = () => {
-    const last = !shuffle && index === tracks.length - 1;
-    if (last && !repeat) {
-      setPlaying(false);
-      go(0, false);
-    } else step(1);
+    if (repeat) return go(index, true);
+    if (shuffle && tracks.length > 1) {
+      let i = index;
+      while (i === index) i = Math.floor(Math.random() * tracks.length);
+      return go(i, true);
+    }
+    go((index + 1) % tracks.length, true);
   };
 
   stepRef.current = step;
@@ -213,7 +229,15 @@ export default function Island({ playlist }) {
           }
         }}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          const a = e.currentTarget;
+          setPos(a.currentTime);
+          // keeps the lock screen's progress bar in step
+          if (a.duration && navigator.mediaSession?.setPositionState)
+            try {
+              navigator.mediaSession.setPositionState({ duration: a.duration, position: a.currentTime });
+            } catch {}
+        }}
         onLoadedMetadata={(e) => setLen(e.currentTarget.duration || 30)}
         onEnded={ended}
       />
@@ -275,7 +299,7 @@ export default function Island({ playlist }) {
               href={playlist.url}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open the full playlist in YouTube Music"
+              aria-label="Open the full playlist in Spotify"
             >
               <Svg name="add" size={26} />
             </a>
@@ -335,7 +359,7 @@ export default function Island({ playlist }) {
               className={`player__icon player__toggle${repeat ? " is-on" : ""}`}
               onClick={() => setRepeat((r) => !r)}
               aria-pressed={repeat}
-              aria-label="Repeat playlist"
+              aria-label="Repeat this song"
             >
               <Svg name="repeat" size={20} />
             </button>
