@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { wordmark, nav, email, socials, availability } from "@/components/data";
-import { socialIcons, ClockIcon } from "@/components/Icons";
+import { socialIcons, ClockIcon, ArrowIcon } from "@/components/Icons";
 import useActiveSection from "@/components/useActiveSection";
 import LocalTime from "@/components/LocalTime";
 import ThemeToggle from "@/components/ThemeToggle";
+import ThemeSwitch from "@/components/ThemeSwitch";
 import Island from "@/components/Island";
 
 // Your name on the left, the island in the middle, the theme switch on the right,
@@ -49,21 +50,21 @@ export default function Header({ playlist }) {
 
       <div className="menu" id="menu" hidden={!open}>
         <ul className="menu__nav">
-          {nav.map((n) => (
-            <li key={n.id}>
+          {nav.map((n, i) => (
+            <li key={n.id} style={{ "--i": i }}>
               <a href={`#${n.id}`} className={active === n.id ? "is-active" : ""} onClick={() => setOpen(false)}>
                 {n.label}
+                <ArrowIcon />
               </a>
             </li>
           ))}
         </ul>
 
         <div className="menu__foot">
-          <a href={`mailto:${email}`} className="note">
-            <span className="note__label">text me</span>
-            <span className="note__email">{email}</span>
+          <a href={`mailto:${email}?subject=New%20project`} className="menu__cta" onClick={() => setOpen(false)}>
+            Start a project <ArrowIcon />
           </a>
-          <ul className="socials">
+          <ul className="menu__icons">
             {socials.map((s) => {
               const Icon = socialIcons[s.label];
               return (
@@ -83,7 +84,9 @@ export default function Header({ playlist }) {
                 <LocalTime />
               </p>
             </div>
-            <ThemeToggle />
+            <span className="menu__switch">
+              <ThemeSwitch />
+            </span>
           </div>
         </div>
       </div>

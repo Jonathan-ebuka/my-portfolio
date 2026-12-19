@@ -1894,38 +1894,92 @@ body::after {
     transform: translateY(-3.75px) rotate(-45deg);
   }
 
+  /* the menu, in the site's own style: big headline-font links that rise in
+     one after another, then the same quiet contact bits as the closing screen */
   .menu:not([hidden]) {
     position: fixed;
     inset: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 110px var(--side) 32px;
+    padding: 120px var(--side) 34px;
     background: var(--bg);
     animation: fade 0.25s var(--ease);
   }
 
   .menu__nav {
     display: grid;
-    gap: 10px;
-    font-size: 34px;
-    letter-spacing: -0.03em;
+    gap: 6px;
+  }
+
+  .menu__nav li {
+    animation: menu-rise 0.6s var(--ease) both;
+    animation-delay: calc(0.05s + var(--i) * 0.06s);
   }
 
   .menu__nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 4px;
+    font-family: var(--font-display), sans-serif;
+    font-size: clamp(46px, 14vw, 60px);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
     color: var(--grey-3);
     transition: color 0.2s;
   }
 
+  .menu__nav a svg {
+    width: 0.32em;
+    height: 0.32em;
+    opacity: 0;
+    transform: translate(-6px, 6px);
+    transition: opacity 0.25s, transform 0.35s var(--ease);
+  }
+
   .menu__nav a.is-active,
-  .menu__nav a:hover {
+  .menu__nav a:active {
     color: var(--ink);
+  }
+
+  .menu__nav a.is-active svg {
+    opacity: 1;
+    transform: none;
   }
 
   .menu__foot {
     display: grid;
     gap: 22px;
     justify-items: start;
+    animation: menu-rise 0.6s var(--ease) 0.3s both;
+  }
+
+  .menu__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .menu__icons {
+    display: flex;
+    gap: 26px;
+  }
+
+  .menu__icons a {
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+  }
+
+  .menu__icons svg {
+    width: 22px;
+    height: 22px;
   }
 
   .menu__bottom {
@@ -1934,12 +1988,20 @@ body::after {
     justify-content: space-between;
     align-self: stretch;
     width: 100%;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
   }
 
   .menu__tagline {
     margin-bottom: 8px;
     font-size: 13px;
     color: var(--grey-2);
+  }
+
+  /* the same boxy light / dark switch as in the headline */
+  .menu__switch {
+    font-size: 40px;
+    line-height: 1;
   }
 
   .sidebar {
@@ -2022,6 +2084,13 @@ body::after {
   .stickers {
     --big-l: var(--side);
     left: calc(var(--side) * -1);
+  }
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 
