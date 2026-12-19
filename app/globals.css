@@ -1415,12 +1415,12 @@ body::after {
 
 .tiles {
   display: grid;
-  gap: 10px;
+  gap: 4px;
   margin-top: 28px;
 }
 
 .tiles > li {
-  border-radius: 12px;
+  border-radius: 4px;
   background: #f0f0f0;
   color: #111;
   transition: background 0.25s;
