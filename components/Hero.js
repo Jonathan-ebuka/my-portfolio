@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { name, photo } from "@/components/data";
+import { name } from "@/components/data";
 import ThemeSwitch from "@/components/ThemeSwitch";
 import Stack3D from "@/components/Stack3D";
+import SpinChair from "@/components/SpinChair";
 
 export default function Hero() {
   return (
@@ -19,9 +19,7 @@ export default function Hero() {
           <span>fast, considered</span>{" "}
           <span>
             and smart
-            <span className="hero__photo">
-              <Image src={photo} alt="" sizes="120px" priority />
-            </span>
+            <SpinChair />
           </span>
         </span>
       </h1>
