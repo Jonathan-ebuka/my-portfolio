@@ -7,7 +7,7 @@ const COLOURS = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#ec4899", "#8b5cf6
 
 // When you reach the bottom, little stickers rain down and pile up.
 // You can push them around with your mouse or finger.
-export default function Stickers() {
+export default function Stickers({ children }) {
   const box = useRef(null);
   const canvas = useRef(null);
 
@@ -122,6 +122,7 @@ export default function Stickers() {
 
   return (
     <div className="stickers" ref={box} aria-hidden="true">
+      {children}
       <canvas ref={canvas} />
     </div>
   );

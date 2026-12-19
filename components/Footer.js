@@ -8,12 +8,12 @@ export default function Footer() {
         <p className="footer__note">
           © {new Date().getFullYear()} {name} <span aria-hidden="true">|</span> All rights reserved
         </p>
-        {/* sized to run the full width of the page */}
-        <p className="footer__big" aria-hidden="true">
-          Let&rsquo;s work together
-        </p>
       </footer>
-      <Stickers />
+      {/* the last thing on the page: one huge line, with the stickers raining
+          down and piling up on top of it */}
+      <Stickers>
+        <p className="footer__big">Let&rsquo;s work together</p>
+      </Stickers>
     </>
   );
 }

@@ -1672,30 +1672,29 @@ body::after {
   color: var(--grey-2);
 }
 
+/* a plain text link, no button around it */
 .finale__cta {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 40px;
-  padding: 16px 26px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 17px;
-  font-weight: 500;
-  transition: transform 0.25s var(--ease), opacity 0.2s;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: opacity 0.2s;
 }
 
 .finale__cta svg {
   transition: transform 0.25s var(--ease);
 }
 
-.finale__cta:hover svg {
-  transform: translate(2px, -2px);
+.finale__cta:hover {
+  opacity: 0.7;
 }
 
-.finale__cta:active {
-  transform: scale(0.97);
+.finale__cta:hover svg {
+  transform: translate(2px, -2px);
 }
 
 .finale__row {
@@ -1731,7 +1730,6 @@ body::after {
 .footer {
   margin-top: 56px;
   text-align: center;
-  container-type: inline-size;
 }
 
 .footer__note {
@@ -1744,26 +1742,39 @@ body::after {
 }
 
 .footer__big {
-  margin-top: 40px;
+  position: absolute;
+  left: var(--big-l);
+  right: var(--big-r);
+  bottom: 18px;
+  z-index: 0;
+  margin: 0;
   font-family: var(--font-display), sans-serif;
   font-weight: 700;
-  /* fills the column: tuned so the line runs edge to edge */
-  font-size: 9.45cqi;
+  /* tuned so the line runs edge to edge across the space it has */
+  font-size: calc((100cqi - var(--big-l) - var(--big-r)) * 0.0945);
   line-height: 0.9;
   letter-spacing: -0.04em;
+  text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
+  pointer-events: none;
 }
 
 /* the sticker pile under the footer runs the full width of the screen */
 .stickers {
+  --big-l: 0px;
+  --big-r: var(--side);
   position: relative;
-  height: 320px;
+  height: 360px;
+  margin-top: 24px;
   margin-right: calc(var(--side) * -1);
+  container-type: inline-size;
 }
 
 .stickers canvas {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -1980,7 +1991,8 @@ body::after {
   }
 
   .stickers {
-    height: 260px;
+    --big-l: var(--side);
+    height: 280px;
     margin-left: calc(var(--side) * -1);
   }
 }
