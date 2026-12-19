@@ -1,24 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import useTheme from "@/components/useTheme";
 
-// Light / dark switch. The choice is remembered; until someone picks, the
-// page follows their device setting (see the script in app/layout.js).
+// Light / dark switch for the header and menu.
 export default function ThemeToggle({ className = "" }) {
-  const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.dataset.theme === "dark");
-  }, []);
-
-  const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.dataset.theme = next ? "dark" : "light";
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {}
-  };
+  const [dark, toggle] = useTheme();
 
   return (
     <button type="button" className={`round-btn ${className}`} onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
