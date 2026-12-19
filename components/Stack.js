@@ -64,8 +64,7 @@ const groups = [
 export default function Stack() {
   return (
     <section className="block" id="stack">
-      <h2>What I work with.</h2>
-      <p className="sub">Everything I use to take a product from idea to launch.</p>
+      <h2>My toolkit.</h2>
 
       <ul className="tiles">
         {groups.map((g) => (
