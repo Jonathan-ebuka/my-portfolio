@@ -64,7 +64,8 @@ function Card({ p, i, active, onPick }) {
   // time anything happens (a scroll, a touch, the video becoming ready).
   // If it never starts, the slideshow carries on on its timer.
   const video = useRef(null);
-  const [videoMs, setVideoMs] = useState(SLIDE_MS);
+  const [videoMs, setVideoMs] = useState(p.ms || SLIDE_MS);
+  const [still, setStill] = useState(false); // the phone refused video: show the animated WebP
   const [rolling, setRolling] = useState(false); // the video is actually moving
   const [debug, setDebug] = useState(null);
   const lastRun = useRef("");
@@ -106,6 +107,7 @@ function Card({ p, i, active, onPick }) {
       if (pr)
         pr.then(() => (v.dataset.why = "")).catch((err) => {
           v.dataset.why = err?.name || "refused";
+          if (err?.name === "NotAllowedError" && p.anim) setStill(true);
           setDebug((d) => (d === null ? null : `${d} · ${v.dataset.why}`));
         });
     };
@@ -130,15 +132,35 @@ function Card({ p, i, active, onPick }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, slide, tick, settled]);
 
+  // if the video still hasn't moved a couple of seconds after it was asked to,
+  // the phone is holding it back: switch to the animated WebP
+  useEffect(() => {
+    if (!running || !onVideo || !settled || rolling || still || !p.anim) return;
+    // ready to play but still paused (or refused) means the phone said no; if it
+    // is just slow to download, give it longer before giving up
+    const check = (late) => {
+      const v = video.current;
+      if (!v || !v.paused) return;
+      if (late || v.readyState >= 3 || v.dataset.why) setStill(true);
+      else id2 = setTimeout(() => check(true), 4000);
+    };
+    let id2;
+    const id = setTimeout(() => check(false), 2500);
+    return () => {
+      clearTimeout(id);
+      clearTimeout(id2);
+    };
+  }, [running, onVideo, settled, rolling, still, p.anim]);
+
   // the timer runs unless the video is visibly playing (then its end moves on)
   useEffect(() => {
-    if (!running || (onVideo && rolling)) return;
+    if (!running || (onVideo && rolling && !still)) return;
     const id = setTimeout(() => {
       setSlide((s) => (s + 1) % SLIDES);
       setTick((t) => t + 1);
-    }, onVideo ? SLIDE_MS + 1500 : SLIDE_MS);
+    }, onVideo ? (still ? videoMs : videoMs + 1500) : SLIDE_MS);
     return () => clearTimeout(id);
-  }, [running, slide, tick, onVideo, rolling]);
+  }, [running, slide, tick, onVideo, rolling, still, videoMs]);
 
   const ended = () => {
     setRolling(false);
@@ -175,6 +197,15 @@ function Card({ p, i, active, onPick }) {
           tabIndex={isActive ? 0 : -1}
         >
           {p.video ? (
+            still ? (
+              <img
+                key={`anim-${tick}`}
+                src={p.anim}
+                alt=""
+                className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
+                draggable={false}
+              />
+            ) : (
             <video
               ref={video}
               poster={p.poster}
@@ -191,6 +222,7 @@ function Card({ p, i, active, onPick }) {
             >
               <source src={p.video} type="video/mp4" />
             </video>
+            )
           ) : (
             <Image
               src={p.mobile}
@@ -207,7 +239,7 @@ function Card({ p, i, active, onPick }) {
           />
         </a>
 
-        {debug !== null && isActive && <p className="work-card__debug">{debug}</p>}
+        {debug !== null && isActive && <p className="work-card__debug">{still ? "animated WebP (video refused) " : ""}{debug}</p>}
 
         <div className="work-card__controls">
           <span className="dots">
@@ -235,7 +267,7 @@ function Card({ p, i, active, onPick }) {
                 cy="12"
                 r="10.5"
                 key={`${slide}-${tick}`}
-                style={{ animationDuration: `${onVideo && rolling ? videoMs : onVideo ? SLIDE_MS + 1500 : SLIDE_MS}ms` }}
+                style={{ animationDuration: `${onVideo ? (still || rolling ? videoMs : videoMs + 1500) : SLIDE_MS}ms` }}
               />
             </svg>
             <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
