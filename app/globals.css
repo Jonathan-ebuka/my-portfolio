@@ -1641,18 +1641,118 @@ body::after {
   color: var(--grey-1);
 }
 
-/* footer */
-.footer {
-  display: flex;
-  justify-content: space-between;
-  max-width: var(--measure);
-  margin-top: 140px;
-  padding: 24px 0 0;
-  font-size: 13px;
-  color: var(--grey-3);
+/* the finale: a centred question, a line where some words are dimmed, a
+   clear way to start, and a row of places to find you between thin rules */
+.finale {
+  max-width: 760px;
+  margin-inline: auto;
+  text-align: center;
 }
 
-.footer a:hover {
+.block h2.finale__title {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(40px, 6.2vw, 72px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.finale__lead {
+  max-width: 560px;
+  margin: 28px auto 0;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.finale__lead span {
+  color: var(--grey-2);
+}
+
+.finale__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 40px;
+  padding: 16px 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 17px;
+  font-weight: 500;
+  transition: transform 0.25s var(--ease), opacity 0.2s;
+}
+
+.finale__cta svg {
+  transition: transform 0.25s var(--ease);
+}
+
+.finale__cta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.finale__cta:active {
+  transform: scale(0.97);
+}
+
+.finale__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 72px;
+  padding: 0 28px;
+  border-inline: 1px solid var(--line);
+}
+
+.finale__row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+  font-size: 17px;
+  color: var(--ink);
+  transition: opacity 0.2s;
+}
+
+.finale__row a:hover {
+  opacity: 0.6;
+}
+
+.finale__row svg {
+  width: 16px;
+  height: 16px;
+  color: var(--grey-2);
+}
+
+/* footer: the small print, centred, then one huge line across the page */
+.footer {
+  margin-top: 56px;
+  text-align: center;
+  container-type: inline-size;
+}
+
+.footer__note {
+  font-size: 14px;
+  color: var(--grey-2);
+}
+
+.footer__note span {
+  margin-inline: 6px;
+}
+
+.footer__big {
+  margin-top: 40px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 700;
+  /* fills the column: tuned so the line runs edge to edge */
+  font-size: 9.45cqi;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink);
 }
 
@@ -1865,8 +1965,18 @@ body::after {
     margin-top: 96px;
   }
 
-  .footer {
-    margin-top: 110px;
+  .finale__row {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin-top: 56px;
+    padding: 8px 0;
+    border-inline: 0;
+    border-block: 1px solid var(--line);
+  }
+
+  .finale__row a {
+    padding: 12px 0;
   }
 
   .stickers {

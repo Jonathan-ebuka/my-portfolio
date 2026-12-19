@@ -1,38 +1,41 @@
 import { email, socials } from "@/components/data";
-import { ArrowIcon } from "@/components/Icons";
+import { ArrowIcon, MailIcon, socialIcons } from "@/components/Icons";
 
+// The last word: a big centred question, one line about what you'll get, a
+// clear way to start, and the places to find you.
 export default function Contact() {
+  const links = socials.filter((s) => s.external);
   return (
-    <section className="block" id="contact">
-      <h2>Got a project in mind?</h2>
-      <p className="sub">
-        I&apos;d love to hear about it. <a href={`mailto:${email}`} className="ink underline">{email}</a>
+    <section className="block finale" id="contact">
+      <h2 className="finale__title">Got an idea worth building?</h2>
+      <p className="finale__lead">
+        I take <span>rough ideas</span> all the way to <span>finished,</span> considered products{" "}
+        <span>that people love to use.</span>
       </p>
 
-      <ul className="pills">
+      <a href={`mailto:${email}?subject=New%20project`} className="finale__cta">
+        Start a project <ArrowIcon />
+      </a>
+
+      <ul className="finale__row">
         <li>
-          <a href={`mailto:${email}`} className="pill">
-            <span className="dot" aria-hidden="true" />
+          <a href={`mailto:${email}`}>
+            <MailIcon />
             Send an email
           </a>
         </li>
-        {socials
-          .filter((s) => s.external)
-          .map((s) => (
+        {links.map((s) => {
+          const Icon = socialIcons[s.label];
+          return (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="pill">
-                {s.label} <ArrowIcon />
+              <a href={s.href} target="_blank" rel="noopener noreferrer">
+                <Icon />
+                {s.label}
               </a>
             </li>
-          ))}
+          );
+        })}
       </ul>
-
-      <p className="say-hi" aria-hidden="true">
-        <svg width="34" height="22" viewBox="0 0 34 22" fill="none">
-          <path d="M32 19C22 21 9 18 4 4m0 0L2 10m2-6 6 3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        go on, say hi
-      </p>
     </section>
   );
 }
