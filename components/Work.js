@@ -102,7 +102,13 @@ function Card({ p, i, active, onPick }) {
             aria-label={playing ? "Pause the slideshow" : "Play the slideshow"}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="10.5" key={`${slide}-${tick}`} style={{ animationDuration: `${SLIDE_MS}ms` }} />
+              <circle
+                cx="12"
+                cy="12"
+                r="10.5"
+                key={`${slide}-${tick}`}
+                style={{ animationDuration: `${SLIDE_MS}ms` }}
+              />
             </svg>
             <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
               {playing ? <path d="M9 7v10M15 7v10" /> : <path d="M9 7l8 5-8 5z" fill="currentColor" />}
@@ -115,65 +121,197 @@ function Card({ p, i, active, onPick }) {
 }
 
 // A centred carousel of tall cards. The card in the middle is sharp; the ones
-// either side shrink and blur, easing into focus as they slide to the centre.
+// either side shrink, blur and turn slightly away.
+//
+// It doesn't use the browser's scroll-snap, which on iPhone jumps to the next
+// card in a blink. Instead the row follows your finger, and when you let go it
+// glides to the nearest card on a soft spring (like the music card's), so the
+// move between projects is slow enough to see.
+
+const SPRING = { k: 110, c: 19 }; // stiffness and damping: about 0.7s, a whisper of overshoot
+
 export default function Work() {
+  const view = useRef(null);
   const track = useRef(null);
   const [active, setActive] = useState(1);
+  const activeRef = useRef(1);
+  const pos = useRef({ x: 0, v: 0, to: 0, raf: 0 });
+  const dragged = useRef(false);
 
   const cards = () => [...(track.current?.querySelectorAll(".work-card") ?? [])];
 
-  const centreOn = useCallback((i, behavior = "smooth") => {
-    const el = track.current;
+  // where the row has to sit for card i to be in the middle
+  const xFor = useCallback((i) => {
     const card = cards()[i];
-    if (!el || !card) return;
-    el.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2, behavior });
+    if (!card || !view.current) return 0;
+    return view.current.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2);
   }, []);
 
-  // How far each card is from the centre, 0 (in focus) to 1 (a full card away).
-  const measure = useCallback(() => {
+  // draw the row at x, and give each card its distance from the centre:
+  // --s signed (-1 left, 1 right), --d unsigned, 0 in focus to 1 a card away
+  const draw = useCallback((x) => {
     const el = track.current;
     if (!el) return;
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    el.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    const mid = view.current.clientWidth / 2;
     let best = 0;
     let bestD = Infinity;
     cards().forEach((c, i) => {
-      const dx = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
-      c.style.setProperty("--d", Math.min(1, dx / (c.offsetWidth + 20)).toFixed(3));
-      if (dx < bestD) {
-        bestD = dx;
+      const span = c.offsetWidth + 20;
+      const dx = c.offsetLeft + c.offsetWidth / 2 + x - mid;
+      const sd = Math.max(-1.5, Math.min(1.5, dx / span));
+      c.style.setProperty("--s", sd.toFixed(3));
+      c.style.setProperty("--d", Math.min(1, Math.abs(sd)).toFixed(3));
+      if (Math.abs(dx) < bestD) {
+        bestD = Math.abs(dx);
         best = i;
       }
     });
-    setActive(best);
+    if (best !== activeRef.current) {
+      activeRef.current = best;
+      setActive(best);
+    }
   }, []);
+
+  // spring the row to card i
+  const centreOn = useCallback(
+    (i, instant = false) => {
+      const P = pos.current;
+      const n = Math.max(0, Math.min(projects.length - 1, i));
+      P.to = xFor(n);
+      cancelAnimationFrame(P.raf);
+      if (instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        P.x = P.to;
+        P.v = 0;
+        return draw(P.x);
+      }
+      let last = performance.now();
+      const frame = (now) => {
+        const dt = Math.min(0.032, (now - last) / 1000);
+        last = now;
+        P.v += (-SPRING.k * (P.x - P.to) - SPRING.c * P.v) * dt;
+        P.x += P.v * dt;
+        draw(P.x);
+        if (Math.abs(P.v) < 2 && Math.abs(P.x - P.to) < 0.4) {
+          P.x = P.to;
+          P.v = 0;
+          return draw(P.x);
+        }
+        P.raf = requestAnimationFrame(frame);
+      };
+      P.raf = requestAnimationFrame(frame);
+    },
+    [xFor, draw],
+  );
 
   // Start on the second card, so there's a blurred neighbour on both sides.
   useLayoutEffect(() => {
-    centreOn(1, "instant");
-    measure();
-  }, [centreOn, measure]);
+    centreOn(1, true);
+  }, [centreOn]);
 
   useEffect(() => {
-    const el = track.current;
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    const onResize = () => {
-      centreOn(active, "instant");
-      measure();
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
+    const onResize = () => centreOn(activeRef.current, true);
     window.addEventListener("resize", onResize);
     return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(pos.current.raf);
     };
-  }, [active, centreOn, measure]);
+  }, [centreOn]);
 
-  const step = (dir) => centreOn(Math.min(projects.length - 1, Math.max(0, active + dir)));
+  // swiping: the row follows a sideways drag (up-and-down still scrolls the page)
+  useEffect(() => {
+    const el = view.current;
+    const P = pos.current;
+    let g = null; // the gesture in progress
+
+    const down = (e) => {
+      if (e.button !== 0) return;
+      g = {
+        id: e.pointerId,
+        x0: e.clientX,
+        y0: e.clientY,
+        from: P.x,
+        mode: null,
+        t: e.timeStamp,
+        lx: e.clientX,
+        vx: 0,
+      };
+      dragged.current = false;
+    };
+    const move = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x0;
+      const dy = e.clientY - g.y0;
+      if (!g.mode) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          g.mode = "drag";
+          cancelAnimationFrame(P.raf);
+          g.from = P.x;
+          g.x0 = e.clientX;
+          el.setPointerCapture(e.pointerId);
+          el.classList.add("is-dragging");
+        } else if (Math.abs(dy) > 8) g = null;
+        return;
+      }
+      dragged.current = true;
+      const lo = xFor(projects.length - 1);
+      const hi = xFor(0);
+      let x = g.from + (e.clientX - g.x0);
+      // past either end it pulls back, like a rubber band
+      if (x > hi) x = hi + (x - hi) * 0.35;
+      if (x < lo) x = lo + (x - lo) * 0.35;
+      const dt = Math.max(1, e.timeStamp - g.t);
+      g.vx = 0.8 * ((e.clientX - g.lx) / dt) + 0.2 * g.vx;
+      g.t = e.timeStamp;
+      g.lx = e.clientX;
+      P.x = x;
+      draw(x);
+    };
+    const up = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const wasDrag = g.mode === "drag";
+      const { vx } = g;
+      g = null;
+      el.classList.remove("is-dragging");
+      if (!wasDrag) return;
+      // a flick goes one card on; a slow drag settles on the nearest
+      let i = activeRef.current;
+      const here = xFor(i);
+      if (vx < -0.35 && P.x <= here + 10) i += 1;
+      else if (vx > 0.35 && P.x >= here - 10) i -= 1;
+      P.v = vx * 1000 * 0.6;
+      centreOn(i);
+    };
+
+    // a sideways trackpad swipe steps one card
+    let wheelAt = 0;
+    let acc = 0;
+    const wheel = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      acc += e.deltaX;
+      if (Math.abs(acc) > 40 && e.timeStamp - wheelAt > 500) {
+        centreOn(activeRef.current + Math.sign(acc));
+        wheelAt = e.timeStamp;
+        acc = 0;
+      }
+    };
+
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("wheel", wheel);
+    };
+  }, [xFor, draw, centreOn]);
+
+  const step = (dir) => centreOn(activeRef.current + dir);
 
   return (
     <section className="work" id="work" aria-label="Selected work">
@@ -183,17 +321,36 @@ export default function Work() {
           <button type="button" onClick={() => step(-1)} disabled={active === 0} aria-label="Previous project">
             ←
           </button>
-          <button type="button" onClick={() => step(1)} disabled={active === projects.length - 1} aria-label="Next project">
+          <button
+            type="button"
+            onClick={() => step(1)}
+            disabled={active === projects.length - 1}
+            aria-label="Next project"
+          >
             →
           </button>
         </div>
       </div>
 
-      <ul className="work__track" ref={track}>
-        {projects.map((p, i) => (
-          <Card key={p.title} p={p} i={i} active={active} onPick={centreOn} />
-        ))}
-      </ul>
+      <div
+        className="work__view"
+        ref={view}
+        onDragStart={(e) => e.preventDefault()}
+        onClickCapture={(e) => {
+          // the end of a swipe isn't a tap on the card
+          if (dragged.current) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged.current = false;
+          }
+        }}
+      >
+        <ul className="work__track" ref={track}>
+          {projects.map((p, i) => (
+            <Card key={p.title} p={p} i={i} active={active} onPick={centreOn} />
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

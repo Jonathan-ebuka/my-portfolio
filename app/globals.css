@@ -1160,35 +1160,43 @@ body::after {
   border-color: var(--line-strong);
 }
 
+/* the window the row slides in; sideways drags are ours, up and down scrolls the page */
+.work__view {
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.work__view.is-dragging {
+  cursor: grabbing;
+}
+
 .work__track {
   position: relative; /* cards measure their place from here */
   display: flex;
   align-items: center;
   gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
   /* room so the first and last card can sit in the middle */
   padding: 12px calc(50% - var(--card-w) / 2) 24px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-}
-
-.work__track::-webkit-scrollbar {
-  display: none;
+  will-change: transform;
 }
 
 /* a tall card with the site filling it.
    --d is how far it is from the centre: 0 sharp, 1 shrunk and blurred */
 .work-card {
   --d: 1;
+  --s: 0;
   flex: 0 0 var(--card-w);
-  scroll-snap-align: center;
-  transform: scale(calc(1 - var(--d) * 0.14));
+  /* the neighbours shrink, blur, fade a touch and turn slightly away */
+  transform: perspective(1400px) rotateY(calc(var(--s) * -10deg)) scale(calc(1 - var(--d) * 0.14));
   filter: blur(calc(var(--d) * 9px));
-  opacity: calc(1 - var(--d) * 0.15);
+  opacity: calc(1 - var(--d) * 0.2);
   cursor: pointer;
   will-change: transform, filter;
+  -webkit-user-drag: none;
 }
 
 .work-card__frame {
@@ -1624,6 +1632,11 @@ body::after {
     height: 64px;
   }
 
+  /* nav links land each section's title clear of the sticky header, with room to breathe */
+  html {
+    scroll-padding-top: 116px;
+  }
+
   /* the blur sits on a layer behind, so the header itself never traps what
      opens out of it (the full-screen menu, the island's glass card) */
   .header::before {
@@ -1783,6 +1796,9 @@ body::after {
 
   .work__track {
     gap: 12px;
+  }
+
+  .work__view {
     -webkit-mask-image: none;
     mask-image: none;
   }
