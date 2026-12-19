@@ -33,15 +33,20 @@ export default function Stickers({ children }) {
 
       const engine = Engine.create({ gravity: { y: 1 } });
       const wall = { isStatic: true, render: { visible: false } };
+      // The ground is the top of the big "LET'S WORK TOGETHER" line, so the
+      // stickers land and rest on the letters rather than burying them.
+      // (Its capitals start about 0.09em below the top of its box.)
+      const big = el.querySelector(".footer__big");
+      const ground = big ? big.offsetTop + parseFloat(getComputedStyle(big).fontSize) * 0.09 : H;
       const walls = [
-        Bodies.rectangle(W / 2, H + 25, W * 2, 50, wall),
+        Bodies.rectangle(W / 2, ground + 25, W * 2, 50, wall),
         Bodies.rectangle(-25, H / 2, 50, H * 4, wall),
         Bodies.rectangle(W + 25, H / 2, 50, H * 4, wall),
       ];
       Composite.add(engine.world, walls);
 
       const small = W < 600;
-      const COUNT = small ? 40 : 70;
+      const COUNT = small ? 22 : 40; // enough for a little pile, not a heap
       const font = small ? 9 : 11;
       ctx.font = `700 ${font}px ui-sans-serif, system-ui, sans-serif`;
 
