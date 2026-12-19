@@ -1187,15 +1187,13 @@ body::after {
 /* a tall card with the site filling it.
    --d is how far it is from the centre: 0 sharp, 1 shrunk and blurred */
 .work-card {
-  --d: 1;
-  --s: 0;
   flex: 0 0 var(--card-w);
-  /* the neighbours shrink, blur, fade a touch and turn slightly away */
-  transform: perspective(1400px) rotateY(calc(var(--s) * -10deg)) scale(calc(1 - var(--d) * 0.14));
-  filter: blur(calc(var(--d) * 9px));
-  opacity: calc(1 - var(--d) * 0.2);
+  /* the neighbours shrink, blur, fade a touch and turn slightly away;
+     Work.js sets those per card as the row moves */
+  transform: scale(0.86);
+  filter: blur(9px);
+  opacity: 0.8;
   cursor: pointer;
-  will-change: transform, filter;
   -webkit-user-drag: none;
 }
 

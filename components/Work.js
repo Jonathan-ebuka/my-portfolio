@@ -206,8 +206,18 @@ export default function Work() {
       const span = c.offsetWidth + 20;
       const dx = c.offsetLeft + c.offsetWidth / 2 + x - mid;
       const sd = Math.max(-1.5, Math.min(1.5, dx / span));
-      c.style.setProperty("--s", sd.toFixed(3));
-      c.style.setProperty("--d", Math.min(1, Math.abs(sd)).toFixed(3));
+      const d = Math.min(1, Math.abs(sd));
+      // The centred card gets no filter and no 3D turn at all: iPhone Safari
+      // draws a video inside a blurred or 3D-turned element as a blank box.
+      if (d < 0.01) {
+        c.style.transform = "none";
+        c.style.filter = "none";
+        c.style.opacity = "1";
+      } else {
+        c.style.transform = `perspective(1400px) rotateY(${(sd * -10).toFixed(2)}deg) scale(${(1 - d * 0.14).toFixed(4)})`;
+        c.style.filter = `blur(${(d * 9).toFixed(2)}px)`;
+        c.style.opacity = (1 - d * 0.2).toFixed(3);
+      }
       if (Math.abs(dx) < bestD) {
         bestD = Math.abs(dx);
         best = i;
