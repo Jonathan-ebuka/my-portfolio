@@ -19,6 +19,10 @@ export const viewport = {
   ],
 };
 
+// A reload always starts at the top: the browser isn't allowed to restore the
+// old scroll position, and a section link left in the address (#work) is dropped.
+const startAtTop = `try{history.scrollRestoration="manual";var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="reload"){if(location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo(0,0);addEventListener("load",function(){window.scrollTo(0,0)})}}catch(e){}`;
+
 // Pick light or dark before the page paints, so it never flashes: a saved
 // choice wins, otherwise follow the device.
 const setTheme = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
@@ -28,6 +32,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${sans.variable} ${hand.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: setTheme }} />
+        <script dangerouslySetInnerHTML={{ __html: startAtTop }} />
       </head>
       <body>{children}</body>
     </html>
