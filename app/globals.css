@@ -1015,6 +1015,35 @@ body::after {
   }
 }
 
+/* poked mid-sentence: a quick, put-out shake */
+.spinchair__body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+}
+
+.spinchair__body.is-flinching {
+  animation: flinch 0.42s ease-out;
+}
+
+@keyframes flinch {
+  20% {
+    transform: translateX(-0.04em) rotate(-4deg);
+  }
+  45% {
+    transform: translateX(0.04em) rotate(3deg);
+  }
+  70% {
+    transform: translateX(-0.02em) rotate(-1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinchair__body.is-flinching {
+    animation: none;
+  }
+}
+
 .spinchair__btn.is-spinning {
   cursor: progress;
 }
@@ -1037,9 +1066,10 @@ body::after {
   letter-spacing: -0.01em;
   color: #fff;
   text-align: left;
+  white-space: normal;
   box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
   opacity: 0;
-  transform: scale(0.4);
+  transform: translateX(var(--shift, 0px)) scale(0.4);
   transform-origin: 100% 100%;
   transition: opacity 0.2s, transform 0.2s var(--ease);
   pointer-events: none;
@@ -1047,7 +1077,7 @@ body::after {
 
 .spinchair__bubble.is-shown {
   opacity: 1;
-  transform: none;
+  transform: translateX(var(--shift, 0px));
   transition: opacity 0.15s, transform 0.5s cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 
