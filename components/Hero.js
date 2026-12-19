@@ -18,13 +18,16 @@ export default function Hero() {
         <span className="hero__line">
           <span>fast, considered</span>{" "}
           <span>
-            and smart
+            <span className="hero__smart">
+              and smart
+              {/* the small line tucked under "and smart" */}
+              <span className="hero__sub">experienced dev.</span>
+            </span>
             <SpinChair />
           </span>
         </span>
       </h1>
 
-      <p className="hero__intro">Experienced developer.</p>
     </section>
   );
 }

@@ -1097,15 +1097,29 @@ body::after {
   color: #1d1d1f;
 }
 
-.hero__intro {
-  margin-top: 46px;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: #b3b3b8;
+/* "and smart" with its small line underneath */
+.hero__smart {
+  position: relative;
+  display: inline-block;
 }
 
-[data-theme="dark"] .hero__intro {
+.hero__sub {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0.02em;
+  font-family: var(--font-sans), sans-serif;
+  /* sized so it runs the same width as "and smart" */
+  font-size: 0.56em;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-align: center;
+  color: #a1a1a6;
+}
+
+[data-theme="dark"] .hero__sub {
   color: #6e6e73;
 }
 
