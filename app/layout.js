@@ -1,11 +1,10 @@
-import { Geist, Caveat, Inter_Tight, Instrument_Serif } from "next/font/google";
+import { Geist, Caveat, Inter_Tight } from "next/font/google";
 import "./globals.css";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap" });
-// the headline and its italic line underneath
+// the hero headline
 const display = Inter_Tight({ subsets: ["latin"], variable: "--font-display", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-serif", display: "swap" });
 
 export const metadata = {
   title: "Jonathan Okwudili — Product Engineer",
@@ -26,7 +25,7 @@ const setTheme = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(p
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sans.variable} ${hand.variable} ${display.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${hand.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: setTheme }} />
       </head>

@@ -26,7 +26,7 @@ export default function Hero() {
         </span>
       </h1>
 
-      <p className="hero__intro">experienced developer.</p>
+      <p className="hero__intro">Experienced developer.</p>
     </section>
   );
 }
