@@ -1439,33 +1439,33 @@ body::after {
   background: #202020;
 }
 
-.tiles details {
-  interpolate-size: allow-keywords;
-}
-
-.tiles details::details-content {
-  height: 0;
-  overflow: clip;
-  transition: height 0.4s var(--ease), content-visibility 0.4s allow-discrete;
-}
-
-.tiles details[open]::details-content {
-  height: auto;
-}
-
-.tiles summary {
+.tiles__head {
   display: flex;
   align-items: center;
   gap: 16px;
+  width: 100%;
   padding: 20px 22px;
   font-size: 17px;
   letter-spacing: -0.015em;
+  text-align: left;
   cursor: pointer;
-  list-style: none;
 }
 
-.tiles summary::-webkit-details-marker {
-  display: none;
+/* the slide: slow, soft and settling, like the music card */
+.tiles__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+.tiles__panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.is-open > .tiles__panel {
+  grid-template-rows: 1fr;
+  transition-duration: 0.75s;
 }
 
 .tiles__label {
@@ -1477,15 +1477,16 @@ body::after {
   display: grid;
   flex: none;
   color: #8a8a8a;
-  transition: transform 0.35s var(--ease), color 0.2s;
+  transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.5, 1), color 0.2s;
 }
 
-.tiles summary:hover .tiles__plus {
+.tiles__head:hover .tiles__plus {
   color: currentColor;
 }
 
-.tiles details[open] .tiles__plus {
-  transform: rotate(45deg);
+.is-open .tiles__plus {
+  transform: rotate(135deg);
+  color: currentColor;
 }
 
 .tiles__list {
@@ -1494,6 +1495,26 @@ body::after {
   font-size: 15px;
   line-height: 1.6;
   color: #666;
+  /* the words drift up and come into focus as it opens */
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(4px);
+  transition: opacity 0.3s, transform 0.4s var(--ease), filter 0.3s;
+}
+
+.is-open .tiles__list {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 0.55s 0.25s, transform 0.75s 0.2s var(--ease), filter 0.55s 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiles__panel,
+  .tiles__list,
+  .tiles__plus {
+    transition: none;
+  }
 }
 
 [data-theme="dark"] .tiles__list {
