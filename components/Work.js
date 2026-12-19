@@ -31,71 +31,40 @@ function useSettled() {
   return ok;
 }
 
-// One tall card. It opens the live site, and while it's the one in focus it
-// flips between the phone and desktop views, with dots and a play/pause ring.
-function Card({ p, i, active, onPick }) {
-  const isActive = i === active;
-  const ref = useRef(null);
-  const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [visible, setVisible] = useState(false);
-  const [tick, setTick] = useState(0); // restarts the ring's animation
-
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
-    io.observe(ref.current);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
-    return () => io.disconnect();
-  }, []);
-
-  // a card that slides out of focus goes back to its phone view
-  useEffect(() => {
-    if (!isActive) setSlide(0);
-  }, [isActive]);
-
-  const running = isActive && playing && visible;
-
-  // The phone view is a screen recording. It plays from the start each time its
-  // slide comes round, and the slideshow moves on when it ends.
-  //
-  // Started the way iPhone Safari is happiest with (and the way adenekan.me
-  // does it): nothing loads until it's needed, the first play waits until the
-  // page has settled, and if the phone says no it simply asks again the next
-  // time anything happens (a scroll, a touch, the video becoming ready).
-  // If it never starts, the slideshow carries on on its timer.
+// One screen recording on a card (the phone one or the desktop one).
+//
+// Started the way iPhone Safari is happiest with (and the way adenekan.me
+// does it): nothing loads until it's needed, the first play waits until the
+// page has settled, and if the phone says no it asks again the next time
+// anything happens (a scroll, a touch, the video becoming ready). If the phone
+// still refuses (Low Power Mode blocks all video), it swaps to the same
+// recording as an animated WebP, which iPhone always plays.
+function Clip({ clip, className, on, run, onEnd, onState }) {
   const video = useRef(null);
-  const [videoMs, setVideoMs] = useState(p.ms || SLIDE_MS);
-  const [still, setStill] = useState(false); // the phone refused video: show the animated WebP
-  const [rolling, setRolling] = useState(false); // the video is actually moving
-  const [debug, setDebug] = useState(null);
-  const lastRun = useRef("");
+  const [still, setStill] = useState(false);
+  const [rolling, setRolling] = useState(false);
+  const [why, setWhy] = useState("");
   const settled = useSettled();
-  const onVideo = !!p.video && slide === 0;
+  const lastRun = useRef(null);
+
+  useEffect(() => onState({ still, rolling, why }), [still, rolling, why, onState]);
 
   useEffect(() => {
     const v = video.current;
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    if (/[?&]debug/.test(location.search)) {
-      const show = (ev) =>
-        setDebug(`${ev?.type || "-"} rs${v.readyState} ns${v.networkState} ${v.paused ? "paused" : "moving"} t${v.currentTime.toFixed(1)} ${v.error ? "err" + v.error.code : ""} ${v.dataset.why || ""}`);
-      const evs = ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing", "pause", "waiting", "stalled", "suspend", "error", "ended"];
-      evs.forEach((e) => v.addEventListener(e, show));
-      show();
-      return () => evs.forEach((e) => v.removeEventListener(e, show));
+    if (v) {
+      v.muted = true;
+      v.defaultMuted = true;
     }
-  }, []);
+  }, [still]);
 
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (!running || slide !== 0) {
+    if (!on) {
       v.pause();
       return;
     }
     if (!settled) return;
-    const run = `${slide}-${tick}`;
     if (lastRun.current !== run) {
       if (v.readyState > 0 && v.currentTime > 0) v.currentTime = 0;
       lastRun.current = run;
@@ -105,10 +74,9 @@ function Card({ p, i, active, onPick }) {
       v.muted = true;
       const pr = v.play();
       if (pr)
-        pr.then(() => (v.dataset.why = "")).catch((err) => {
-          v.dataset.why = err?.name || "refused";
-          if (err?.name === "NotAllowedError" && p.anim) setStill(true);
-          setDebug((d) => (d === null ? null : `${d} · ${v.dataset.why}`));
+        pr.then(() => setWhy("")).catch((err) => {
+          setWhy(err?.name || "refused");
+          if (err?.name === "NotAllowedError" && clip.anim) setStill(true);
         });
     };
     ask();
@@ -120,59 +88,117 @@ function Card({ p, i, active, onPick }) {
       ask();
     };
     const opts = { capture: true, passive: true };
-    const on = ["touchstart", "touchend", "click", "scroll"];
-    on.forEach((e) => window.addEventListener(e, again, opts));
+    const evs = ["touchstart", "touchend", "click", "scroll"];
+    evs.forEach((e) => window.addEventListener(e, again, opts));
     v.addEventListener("canplay", ask);
     v.addEventListener("loadeddata", ask);
+
+    // ready to play but still paused means the phone said no; if it's just
+    // slow to download, give it longer before giving up
+    let t2;
+    const check = (late) => {
+      if (!v.paused || !clip.anim) return;
+      if (late || v.readyState >= 3) setStill(true);
+      else t2 = setTimeout(() => check(true), 4000);
+    };
+    const t1 = setTimeout(() => check(false), 2500);
     return () => {
-      on.forEach((e) => window.removeEventListener(e, again, opts));
+      evs.forEach((e) => window.removeEventListener(e, again, opts));
       v.removeEventListener("canplay", ask);
       v.removeEventListener("loadeddata", ask);
+      clearTimeout(t1);
+      clearTimeout(t2);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, slide, tick, settled]);
+  }, [on, run, settled, still, clip.anim]);
 
-  // if the video still hasn't moved a couple of seconds after it was asked to,
-  // the phone is holding it back: switch to the animated WebP
+  if (still)
+    return <img key={`anim-${run}`} src={on ? clip.anim : clip.poster} alt="" className={className} draggable={false} />;
+
+  return (
+    <video
+      ref={video}
+      poster={clip.poster}
+      className={className}
+      muted
+      playsInline
+      preload="none"
+      disablePictureInPicture
+      aria-hidden="true"
+      onPlaying={() => setRolling(true)}
+      onPause={() => setRolling(false)}
+      onEnded={() => {
+        setRolling(false);
+        onEnd();
+      }}
+    >
+      <source src={clip.src} type="video/mp4" />
+    </video>
+  );
+}
+
+// One tall card. It opens the live site, and while it's the one in focus it
+// plays the phone recording, then the desktop one, with dots and a play/pause
+// ring.
+function Card({ p, i, active, onPick }) {
+  const isActive = i === active;
+  const ref = useRef(null);
+  const [slide, setSlide] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [tick, setTick] = useState(0); // restarts the ring and the recording
+  const [states, setStates] = useState([{}, {}]);
+  const [debug, setDebug] = useState(false);
+
   useEffect(() => {
-    if (!running || !onVideo || !settled || rolling || still || !p.anim) return;
-    // ready to play but still paused (or refused) means the phone said no; if it
-    // is just slow to download, give it longer before giving up
-    const check = (late) => {
-      const v = video.current;
-      if (!v || !v.paused) return;
-      if (late || v.readyState >= 3 || v.dataset.why) setStill(true);
-      else id2 = setTimeout(() => check(true), 4000);
-    };
-    let id2;
-    const id = setTimeout(() => check(false), 2500);
-    return () => {
-      clearTimeout(id);
-      clearTimeout(id2);
-    };
-  }, [running, onVideo, settled, rolling, still, p.anim]);
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.5 });
+    io.observe(ref.current);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
+    setDebug(/[?&]debug/.test(location.search));
+    return () => io.disconnect();
+  }, []);
 
-  // the timer runs unless the video is visibly playing (then its end moves on)
+  // a card that slides out of focus goes back to its phone view
   useEffect(() => {
-    if (!running || (onVideo && rolling && !still)) return;
-    const id = setTimeout(() => {
-      setSlide((s) => (s + 1) % SLIDES);
-      setTick((t) => t + 1);
-    }, onVideo ? (still ? videoMs : videoMs + 1500) : SLIDE_MS);
-    return () => clearTimeout(id);
-  }, [running, slide, tick, onVideo, rolling, still, videoMs]);
+    if (!isActive) setSlide(0);
+  }, [isActive]);
 
-  const ended = () => {
-    setRolling(false);
-    if (!running || slide !== 0) return;
-    setSlide(1);
+  const running = isActive && playing && visible;
+  const clips = [p.phone, p.desktop];
+  const clip = clips[slide];
+  const st = states[slide] || {};
+  // how long this slide stays up: the recording's length, plus a little grace
+  // while a video is still getting going
+  const ms = clip ? (st.rolling || st.still ? clip.ms : clip.ms + 1500) : SLIDE_MS;
+
+  const report = useRef([]);
+  for (let n = 0; n < SLIDES; n++)
+    report.current[n] ||= (x) =>
+      setStates((all) => {
+        const o = all[n] || {};
+        if (o.still === x.still && o.rolling === x.rolling && o.why === x.why) return all;
+        const next = [...all];
+        next[n] = x;
+        return next;
+      });
+
+  const advance = useCallback(() => {
+    setSlide((s) => (s + 1) % SLIDES);
     setTick((t) => t + 1);
-  };
+  }, []);
+
+  // the timer moves on unless a real video is playing (its end moves on then)
+  useEffect(() => {
+    if (!running || (clip && st.rolling && !st.still)) return;
+    const id = setTimeout(advance, ms);
+    return () => clearTimeout(id);
+  }, [running, slide, tick, ms, clip, st.rolling, st.still, advance]);
 
   const go = (n) => {
     setSlide(n);
     setTick((t) => t + 1);
   };
+
+  const cls = (n) => `work-card__img work-card__img--${n === 0 ? "tall" : "wide"}${slide === n ? " is-on" : ""}`;
 
   return (
     <li
@@ -196,50 +222,28 @@ function Card({ p, i, active, onPick }) {
           aria-label={`Visit ${p.title}`}
           tabIndex={isActive ? 0 : -1}
         >
-          {p.video ? (
-            still ? (
-              <img
-                key={`anim-${tick}`}
-                src={p.anim}
-                alt=""
-                className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
-                draggable={false}
+          {clips.map((c, n) =>
+            c ? (
+              <Clip
+                key={n}
+                clip={c}
+                className={cls(n)}
+                on={running && slide === n}
+                run={tick}
+                onEnd={() => running && slide === n && advance()}
+                onState={report.current[n]}
               />
             ) : (
-            <video
-              ref={video}
-              poster={p.poster}
-              className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
-              muted
-              playsInline
-              preload="none"
-              disablePictureInPicture
-              aria-hidden="true"
-              onLoadedMetadata={(e) => setVideoMs(Math.round(e.currentTarget.duration * 1000) || SLIDE_MS)}
-              onPlaying={() => setRolling(true)}
-              onPause={() => setRolling(false)}
-              onEnded={ended}
-            >
-              <source src={p.video} type="video/mp4" />
-            </video>
+              <Image key={n} src={n === 0 ? p.mobile : p.image} alt="" className={cls(n)} sizes="(max-width: 1023px) 80vw, 360px" />
             )
-          ) : (
-            <Image
-              src={p.mobile}
-              alt=""
-              className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
-              sizes="(max-width: 1023px) 80vw, 360px"
-            />
           )}
-          <Image
-            src={p.image}
-            alt=""
-            className={`work-card__img work-card__img--wide${slide === 1 ? " is-on" : ""}`}
-            sizes="(max-width: 1023px) 80vw, 360px"
-          />
         </a>
 
-        {debug !== null && isActive && <p className="work-card__debug">{still ? "animated WebP (video refused) " : ""}{debug}</p>}
+        {debug && isActive && (
+          <p className="work-card__debug">
+            {slide === 0 ? "phone" : "desktop"}: {st.still ? "animated WebP (video refused)" : st.rolling ? "video playing" : "waiting"} {st.why}
+          </p>
+        )}
 
         <div className="work-card__controls">
           <span className="dots">
@@ -262,13 +266,7 @@ function Card({ p, i, active, onPick }) {
             aria-label={playing ? "Pause the slideshow" : "Play the slideshow"}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle
-                cx="12"
-                cy="12"
-                r="10.5"
-                key={`${slide}-${tick}`}
-                style={{ animationDuration: `${onVideo ? (still || rolling ? videoMs : videoMs + 1500) : SLIDE_MS}ms` }}
-              />
+              <circle cx="12" cy="12" r="10.5" key={`${slide}-${tick}`} style={{ animationDuration: `${ms}ms` }} />
             </svg>
             <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">
               {playing ? <path d="M9 7v10M15 7v10" /> : <path d="M9 7l8 5-8 5z" fill="currentColor" />}

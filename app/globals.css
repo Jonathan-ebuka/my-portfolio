@@ -1241,6 +1241,9 @@ body::after {
   left: 7%;
   width: 86%;
   height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
   border-radius: 10px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -16px var(--shadow);
   transform: translateY(-46%) scale(0.97);

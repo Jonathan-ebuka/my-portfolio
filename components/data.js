@@ -63,19 +63,27 @@ export const stack = {
 // Your photo.
 export { default as photo } from "@/assets/img/jonathan.png";
 
+// A screen recording in public/video: the video, a still for before it plays,
+// the same recording as an animated WebP (for phones in Low Power Mode, which
+// won't play video), and its length in milliseconds.
+const clip = (name, ms) => ({
+  src: `/video/${name}.mp4`,
+  poster: `/video/${name}.jpg`,
+  anim: `/video/${name}.webp`,
+  ms,
+});
+
 // Projects, in the order they're shown (shuffled on purpose).
 // `image` is a desktop screenshot (1600x900); `mobile` is a phone screenshot
-// (390x844 at 2x). `video` is a phone screen recording, cropped to the card,
-// that plays in place of the phone screenshot; `anim` is the same recording as
-// an animated WebP, used when the phone won't play video (Low Power Mode). `kind` is the short label under each card.
+// (390x844 at 2x). `phone` and `desktop` are screen recordings of the live
+// site, recorded at the card's own shape, that play in place of those.
+// `kind` is the short label under each card.
 export const projects = [
   {
     image: wabisabi,
     mobile: wabisabiMobile,
-    video: "/video/wabi-sabi.mp4",
-    poster: "/video/wabi-sabi.jpg",
-    anim: "/video/wabi-sabi.webp",
-    ms: 4800,
+    phone: clip("wabi-sabi-mobile", 9000),
+    desktop: clip("wabi-sabi-desktop", 8533),
     title: "Wabi Sabi",
     kind: "Restaurant",
     note: "a site for a restaurant at The Federal Palace Hotel in Lagos.",
@@ -85,10 +93,8 @@ export const projects = [
   {
     image: elara,
     mobile: elaraMobile,
-    video: "/video/elara.mp4",
-    poster: "/video/elara.jpg",
-    anim: "/video/elara.webp",
-    ms: 6100,
+    phone: clip("elara-mobile", 8567),
+    desktop: clip("elara-desktop", 8467),
     title: "Elara Haus",
     kind: "Wellness studio",
     note: "a site for an aesthetics, beauty and wellness studio in Lagos.",
@@ -98,10 +104,8 @@ export const projects = [
   {
     image: kofi,
     mobile: kofiMobile,
-    video: "/video/kofi.mp4",
-    poster: "/video/kofi.jpg",
-    anim: "/video/kofi.webp",
-    ms: 4933,
+    phone: clip("kofi-mobile", 8833),
+    desktop: clip("kofi-desktop", 8533),
     title: "KọFi",
     kind: "Coffee shop",
     note: "a site for a specialty coffee shop serving fresh juices and clean bites.",
@@ -111,10 +115,8 @@ export const projects = [
   {
     image: thepod,
     mobile: thepodMobile,
-    video: "/video/the-pod.mp4",
-    poster: "/video/the-pod.jpg",
-    anim: "/video/the-pod.webp",
-    ms: 5000,
+    phone: clip("the-pod-mobile", 9067),
+    desktop: clip("the-pod-desktop", 8200),
     title: "The Pod",
     kind: "Photography studio",
     note: "a site for a minimalist photography studio in Lekki, Lagos.",
@@ -124,10 +126,8 @@ export const projects = [
   {
     image: slyko,
     mobile: slykoMobile,
-    video: "/video/slyko.mp4",
-    poster: "/video/slyko.jpg",
-    anim: "/video/slyko.webp",
-    ms: 6567,
+    phone: clip("slyko-mobile", 8133),
+    desktop: clip("slyko-desktop", 7667),
     title: "Slyko Living",
     kind: "Furniture store",
     note: "an online furniture store with a shop and cart.",
@@ -137,10 +137,8 @@ export const projects = [
   {
     image: peniel,
     mobile: penielMobile,
-    video: "/video/peniel.mp4",
-    poster: "/video/peniel.jpg",
-    anim: "/video/peniel.webp",
-    ms: 4000,
+    phone: clip("peniel-mobile", 8800),
+    desktop: clip("peniel-desktop", 8567),
     title: "Peniel Makambo",
     kind: "Stylist portfolio",
     note: "a portfolio site for a fashion stylist based in Ireland.",
