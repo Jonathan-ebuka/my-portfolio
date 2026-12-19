@@ -18,7 +18,8 @@ import { useEffect, useRef } from "react";
 
 const KAPPA = 0.552; // makes a cubic curve match a quarter circle
 
-function squircle({ x0, y0, x1, y1, r, bow }, ox = 0, oy = 0) {
+// the outline as SVG path data; squircle() wraps it for clip-path
+function squircleD({ x0, y0, x1, y1, r, bow }, ox = 0, oy = 0) {
   const X0 = x0 + ox,
     X1 = x1 + ox,
     Y0 = y0 + oy,
@@ -30,7 +31,7 @@ function squircle({ x0, y0, x1, y1, r, bow }, ox = 0, oy = 0) {
   const cap = bow * 0.5; // top and bottom edges move half as much
   const n = (v) => v.toFixed(2);
   return (
-    `path("M${n(X0 + r)},${n(Y0)}` +
+    `M${n(X0 + r)},${n(Y0)}` +
     ` Q${n(cx)},${n(Y0 - cap)} ${n(X1 - r)},${n(Y0)}` +
     ` C${n(X1 - r + k)},${n(Y0)} ${n(X1)},${n(Y0 + r - k)} ${n(X1)},${n(Y0 + r)}` +
     ` Q${n(X1 + side)},${n(cy)} ${n(X1)},${n(Y1 - r)}` +
@@ -38,14 +39,16 @@ function squircle({ x0, y0, x1, y1, r, bow }, ox = 0, oy = 0) {
     ` Q${n(cx)},${n(Y1 + cap)} ${n(X0 + r)},${n(Y1)}` +
     ` C${n(X0 + r - k)},${n(Y1)} ${n(X0)},${n(Y1 - r + k)} ${n(X0)},${n(Y1 - r)}` +
     ` Q${n(X0 - side)},${n(cy)} ${n(X0)},${n(Y0 + r)}` +
-    ` C${n(X0)},${n(Y0 + r - k)} ${n(X0 + r - k)},${n(Y0)} ${n(X0 + r)},${n(Y0)} Z")`
+    ` C${n(X0)},${n(Y0 + r - k)} ${n(X0 + r - k)},${n(Y0)} ${n(X0 + r)},${n(Y0)} Z`
   );
 }
+
+const squircle = (rect, ox, oy) => `path("${squircleD(rect, ox, oy)}")`;
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export default function useLiquidMorph({ open, box, pill, shape, shadow, body, flood, onStage }) {
+export default function useLiquidMorph({ open, box, pill, shape, shadow, rim, body, flood, onStage }) {
   const s = useRef(null);
 
   // one-time set-up: the spring values and the frame loop
@@ -109,6 +112,7 @@ export default function useLiquidMorph({ open, box, pill, shape, shadow, body, f
       const outline = squircle(rect);
       shape.current.style.clipPath = outline;
       shadow.current.style.clipPath = outline;
+      rim.current?.setAttribute("d", squircleD(rect));
       body.current.style.clipPath = squircle(rect, -mx, -my);
       flood.current.style.opacity = clamp(f.x, 0, 1).toFixed(3);
     };
@@ -260,7 +264,7 @@ export default function useLiquidMorph({ open, box, pill, shape, shadow, body, f
       });
       run();
     }
-  }, [open, box, pill, shape, shadow, body, flood, onStage]);
+  }, [open, box, pill, shape, shadow, rim, body, flood, onStage]);
 
   // keep the finished card the right size when the window or its content changes
   useEffect(() => {
@@ -294,6 +298,7 @@ export default function useLiquidMorph({ open, box, pill, shape, shadow, body, f
       };
       shape.current.style.clipPath = squircle(rect);
       shadow.current.style.clipPath = squircle(rect);
+      rim.current?.setAttribute("d", squircleD(rect));
       body.current.style.clipPath = squircle(rect, -mx, -my);
     };
     const ro = new ResizeObserver(refit);
@@ -305,5 +310,5 @@ export default function useLiquidMorph({ open, box, pill, shape, shadow, body, f
       cancelAnimationFrame(st.raf);
       st.raf = 0;
     };
-  }, [box, pill, shape, shadow, body]);
+  }, [box, pill, shape, shadow, rim, body]);
 }

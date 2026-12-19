@@ -82,6 +82,7 @@ export default function Island({ playlist }) {
   const box = useRef(null);
   const shape = useRef(null);
   const shadow = useRef(null);
+  const rim = useRef(null);
   const body = useRef(null);
   const flood = useRef(null);
   useLiquidMorph({
@@ -90,6 +91,7 @@ export default function Island({ playlist }) {
     pill: pillRef,
     shape,
     shadow,
+    rim,
     body,
     flood,
     onStage: setStage,
@@ -208,6 +210,17 @@ export default function Island({ playlist }) {
         <div className="player__shape" ref={shape} aria-hidden="true">
           <span className="player__flood" ref={flood} />
         </div>
+        {/* a hairline of light along the same outline, brightest at the top */}
+        <svg className="player__rim" aria-hidden="true">
+          <defs>
+            <linearGradient id="player-rim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+              <stop offset="0.45" stopColor="#fff" stopOpacity="0.12" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0.28" />
+            </linearGradient>
+          </defs>
+          <path ref={rim} fill="none" stroke="url(#player-rim)" strokeWidth="1.2" />
+        </svg>
 
         <div className="player__body" ref={body} data-stage={stage}>
           <p className="player__label" data-reveal="3">
