@@ -12,11 +12,15 @@ export default function Hero() {
         <span className="hero__line">
           Product <ThemeSwitch /> engineer
         </span>{" "}
+        {/* "fast," sits at the end of this line on desktop, and starts the next
+            line on phones; only one of the two is ever shown */}
         <span className="hero__line">
-          making <Stack3D /> software
+          making <Stack3D /> software<span className="hero__fast hero__fast--wide">fast,</span>
         </span>{" "}
         <span className="hero__line">
-          <span>fast, considered</span>{" "}
+          <span>
+            <span className="hero__fast hero__fast--narrow">fast,</span> considered
+          </span>{" "}
           <span>
             <span className="hero__smart">
               and smart
