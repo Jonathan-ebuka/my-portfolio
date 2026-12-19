@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { email, music } from "@/components/data";
+import useLiquidMorph from "@/components/useLiquidMorph";
 
 const time = (s) => {
   const t = Math.max(0, Math.round(s || 0));
@@ -74,6 +75,25 @@ export default function Island({ playlist }) {
   const bar = useRef(null);
   const stepRef = useRef(null);
   const track = tracks[index];
+
+  // the liquid morph between the pill and the player (see useLiquidMorph.js)
+  const [stage, setStage] = useState(0);
+  const pillRef = useRef(null);
+  const box = useRef(null);
+  const shape = useRef(null);
+  const shadow = useRef(null);
+  const body = useRef(null);
+  const flood = useRef(null);
+  useLiquidMorph({
+    open,
+    box,
+    pill: pillRef,
+    shape,
+    shadow,
+    body,
+    flood,
+    onStage: setStage,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -158,7 +178,7 @@ export default function Island({ playlist }) {
 
   return (
     <div className={`island${open ? " is-open" : ""}${playing ? " is-playing" : ""}`} ref={ref}>
-      <Pill open={open} setOpen={setOpen} dancing={playing} cover={track.cover} />
+      <Pill open={open} setOpen={setOpen} dancing={playing} cover={track.cover} pillRef={pillRef} />
 
       <audio
         ref={audio}
@@ -173,102 +193,118 @@ export default function Island({ playlist }) {
       {/* kept on the page while closed, so the music doesn't stop */}
       <div
         className="player"
+        ref={box}
+        data-morph="closed"
         style={{ "--tint": track.color }}
         aria-hidden={!open}
         inert={!open}
         role="region"
         aria-label={music.title}
       >
-        <p className="player__label">{music.title}</p>
+        {/* the shadow, the glass and a flood of colour, all cut to the morphing outline */}
+        <div className="player__shadow" aria-hidden="true">
+          <span ref={shadow} />
+        </div>
+        <div className="player__shape" ref={shape} aria-hidden="true">
+          <span className="player__flood" ref={flood} />
+        </div>
 
-        <div className="player__top">
-          {track.cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="player__cover" src={track.cover} alt="" width="46" height="46" />
-          ) : (
-            <span className="player__cover" />
-          )}
-          <div className="player__meta">
-            <p className="player__title">{track.title}</p>
-            <p className="player__artist">{track.artist}</p>
+        <div className="player__body" ref={body} data-stage={stage}>
+          <p className="player__label" data-reveal="3">
+            {music.title}
+          </p>
+
+          <div className="player__top" data-reveal="2">
+            {track.cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="player__cover" src={track.cover} alt="" width="46" height="46" />
+            ) : (
+              <span className="player__cover" />
+            )}
+            <div className="player__meta">
+              <p className="player__title">{track.title}</p>
+              <p className="player__artist">{track.artist}</p>
+            </div>
+            <a
+              className="player__icon player__add"
+              href={playlist.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open the full playlist in Spotify"
+            >
+              <Svg name="add" size={26} />
+            </a>
           </div>
-          <a
-            className="player__icon player__add"
-            href={playlist.url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Open the full playlist in Spotify"
-          >
-            <Svg name="add" size={26} />
-          </a>
-        </div>
 
-        <div
-          className="player__bar"
-          ref={bar}
-          role="slider"
-          tabIndex={0}
-          aria-label="Seek"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(len)}
-          aria-valuenow={Math.round(pos)}
-          aria-valuetext={`${time(pos)} of ${time(len)}`}
-          style={{ "--p": `${progress}%` }}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            seek(e);
-          }}
-          onPointerMove={(e) => e.buttons && seek(e)}
-          onKeyDown={(e) => {
-            const d = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
-            if (d && audio.current.src) audio.current.currentTime = Math.min(len, Math.max(0, pos + d));
-          }}
-        >
-          <span className="player__fill" />
-          <span className="player__knob" />
-        </div>
-        <div className="player__times">
-          <span>{time(pos)}</span>
-          <span>-{time(len - pos)}</span>
-        </div>
+          <div
+            className="player__bar"
+            data-reveal="4"
+            ref={bar}
+            role="slider"
+            tabIndex={0}
+            aria-label="Seek"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(len)}
+            aria-valuenow={Math.round(pos)}
+            aria-valuetext={`${time(pos)} of ${time(len)}`}
+            style={{ "--p": `${progress}%` }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              seek(e);
+            }}
+            onPointerMove={(e) => e.buttons && seek(e)}
+            onKeyDown={(e) => {
+              const d = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
+              if (d && audio.current.src) audio.current.currentTime = Math.min(len, Math.max(0, pos + d));
+            }}
+          >
+            <span className="player__fill" />
+            <span className="player__knob" />
+          </div>
+          <div className="player__times" data-reveal="3">
+            <span>{time(pos)}</span>
+            <span>-{time(len - pos)}</span>
+          </div>
 
-        <div className="player__controls">
-          <button
-            type="button"
-            className={`player__icon player__toggle${shuffle ? " is-on" : ""}`}
-            onClick={() => setShuffle((s) => !s)}
-            aria-pressed={shuffle}
-            aria-label="Shuffle"
-          >
-            <Svg name="shuffle" size={20} />
-          </button>
-          <button type="button" className="player__icon" onClick={() => step(-1)} aria-label="Previous song">
-            <Svg name="prev" size={24} />
-          </button>
-          <button type="button" className="player__play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
-            <Svg name={playing ? "pause" : "play"} size={24} />
-          </button>
-          <button type="button" className="player__icon" onClick={() => step(1)} aria-label="Next song">
-            <Svg name="next" size={24} />
-          </button>
-          <button
-            type="button"
-            className={`player__icon player__toggle${repeat ? " is-on" : ""}`}
-            onClick={() => setRepeat((r) => !r)}
-            aria-pressed={repeat}
-            aria-label="Repeat playlist"
-          >
-            <Svg name="repeat" size={20} />
-          </button>
+          <div className="player__controls" data-reveal="4">
+            <button
+              type="button"
+              className={`player__icon player__toggle${shuffle ? " is-on" : ""}`}
+              onClick={() => setShuffle((s) => !s)}
+              aria-pressed={shuffle}
+              aria-label="Shuffle"
+            >
+              <Svg name="shuffle" size={20} />
+            </button>
+            <button type="button" className="player__icon" onClick={() => step(-1)} aria-label="Previous song">
+              <Svg name="prev" size={24} />
+            </button>
+            <button type="button" className="player__play" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+              <Svg name={playing ? "pause" : "play"} size={24} />
+            </button>
+            <button type="button" className="player__icon" onClick={() => step(1)} aria-label="Next song">
+              <Svg name="next" size={24} />
+            </button>
+            <button
+              type="button"
+              className={`player__icon player__toggle${repeat ? " is-on" : ""}`}
+              onClick={() => setRepeat((r) => !r)}
+              aria-pressed={repeat}
+              aria-label="Repeat playlist"
+            >
+              <Svg name="repeat" size={20} />
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function Pill({ open, setOpen, dancing, cover, fallback }) {
+function Pill({ open, setOpen, dancing, cover, fallback, pillRef }) {
   const pill = (
     <button
+      ref={pillRef}
       type="button"
       className="island__pill"
       onClick={() => setOpen((o) => !o)}
@@ -292,7 +328,7 @@ function Pill({ open, setOpen, dancing, cover, fallback }) {
   return (
     <div className={`island${open ? " is-open" : ""}`}>
       {pill}
-      <div className="player player--cta" aria-hidden={!open} inert={!open}>
+      <div className="cta-card" aria-hidden={!open} inert={!open}>
         <a href={`mailto:${email}`} className="island__cta">
           Start a project
         </a>

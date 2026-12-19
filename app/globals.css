@@ -258,82 +258,106 @@ button {
   initial-value: rgb(110, 24, 28);
 }
 
+/* The player the island morphs into. The box is the card plus a margin (--m)
+   for the shape to stretch and overshoot into; the glass, its shadow and the
+   content are all cut to the outline useLiquidMorph.js draws each frame. */
 .player {
-  --x: -50%;
+  --m: 28px;
+  --r: 30px;
   position: absolute;
   z-index: 5;
-  top: -6px;
+  top: calc(-6px - var(--m));
   left: 50%;
-  display: grid;
-  width: 420px;
-  padding: 16px 20px 12px;
-  border-radius: 30px;
+  width: calc(420px + var(--m) * 2);
+  margin-left: calc(-210px - var(--m));
+  padding: var(--m);
   color: #fff;
+  pointer-events: none;
+}
+
+.player[data-morph="closed"] {
+  visibility: hidden;
+}
+
+.player__shape,
+.player__shadow,
+.player__shadow span {
+  position: absolute;
+  inset: 0;
+}
+
+/* black glass at the top, clearing into the song's own colour at the bottom */
+.player__shape {
   background: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.97) 0%,
-    rgba(0, 0, 0, 0.93) 32%,
-    color-mix(in srgb, color-mix(in srgb, var(--tint) 45%, black) 80%, transparent) 62%,
+    rgba(0, 0, 0, 0.93) 36%,
+    color-mix(in srgb, color-mix(in srgb, var(--tint) 45%, black) 80%, transparent) 64%,
     color-mix(in srgb, color-mix(in srgb, var(--tint) 80%, black) 72%, transparent) 100%
   );
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   backdrop-filter: blur(24px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 -24px 40px -28px rgba(255, 255, 255, 0.22),
-    0 28px 60px -22px rgba(0, 0, 0, 0.6);
-  transform: translateX(var(--x)) scale(0.3, 0.12);
-  transform-origin: top center;
+}
+
+/* the song's colour, flooding the shape while it stretches */
+.player__flood {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 140% at 50% 30%, var(--tint), color-mix(in srgb, var(--tint) 55%, black));
   opacity: 0;
-  visibility: hidden;
-  /* closing: the controls fade first, then the card eases back into the pill */
-  transition:
-    --tint 0.8s ease,
-    transform 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.08s,
-    opacity 0.3s ease 0.36s,
-    visibility 0s 0.68s;
 }
 
-/* opening: a slow, soft spring that overshoots a touch and settles */
-.island.is-open .player {
-  transform: translateX(var(--x));
-  opacity: 1;
-  visibility: visible;
-  transition:
-    --tint 0.8s ease,
-    transform 0.8s cubic-bezier(0.3, 1.25, 0.45, 1),
-    opacity 0.25s ease,
-    visibility 0s;
+/* a soft shadow: the outline filled black, then blurred and dropped */
+.player__shadow {
+  filter: blur(18px);
+  opacity: 0.4;
+  transform: translateY(14px);
 }
 
-/* what's inside drifts up into place one row after another */
-.player > * {
+.player__shadow span {
+  background: #000;
+}
+
+.player__body {
+  position: relative;
+  display: grid;
+  padding: 16px 20px 12px;
+}
+
+.player[data-morph="opening"] .player__body,
+.player[data-morph="open"] .player__body {
+  pointer-events: auto;
+}
+
+/* each row waits for its stage: title row at 2, label and times at 3,
+   scrubber and controls at 4. Leaving is quick, arriving is a soft spring. */
+.player [data-reveal] {
   opacity: 0;
-  transform: translateY(8px);
-  filter: blur(3px);
+  transform: translateY(6px) scale(0.98);
+  filter: blur(4px);
   transition:
-    opacity 0.18s ease,
-    transform 0.25s ease,
-    filter 0.18s ease;
+    opacity 0.16s ease,
+    transform 0.2s ease,
+    filter 0.16s ease;
 }
 
-.island.is-open .player > * {
+.player__body[data-stage="2"] [data-reveal="2"],
+.player__body[data-stage="3"] [data-reveal="2"],
+.player__body[data-stage="3"] [data-reveal="3"],
+.player__body[data-stage="4"] [data-reveal] {
   opacity: 1;
   transform: none;
   filter: none;
   transition:
-    opacity 0.5s ease var(--in),
-    transform 0.7s cubic-bezier(0.3, 1.2, 0.45, 1) var(--in),
-    filter 0.5s ease var(--in);
+    opacity 0.4s ease 0.04s,
+    transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1) 0.04s,
+    filter 0.4s ease 0.04s;
 }
 
-.player > :nth-child(1) { --in: 0.2s; }
-.player > :nth-child(2) { --in: 0.26s; }
-.player > :nth-child(3) { --in: 0.32s; }
-.player > :nth-child(4) { --in: 0.36s; }
-.player > :nth-child(5) { --in: 0.4s; }
-.player > :nth-child(6) { --in: 0.44s; }
+/* the pill steps aside while the shape takes its place, and back once it's home */
+.island__pill.is-morphing {
+  opacity: 0;
+}
 
 /* the page frosts over lightly while the player is open, like iOS: a soft blur
    with a saturation lift so colours stay rich, and a faint tint. Tap it to close. */
@@ -374,10 +398,28 @@ body::after {
   opacity: 0.6;
 }
 
-.player--cta {
+/* without a playlist, the island opens to a small "start a project" card */
+.cta-card {
+  position: absolute;
+  z-index: 5;
+  top: -6px;
+  left: 50%;
   width: 240px;
   padding: 14px;
   border-radius: 24px;
+  background: #000;
+  transform: translateX(-50%) scale(0.4, 0.2);
+  transform-origin: top center;
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.45s var(--ease), opacity 0.2s, visibility 0s 0.45s;
+}
+
+.island.is-open .cta-card {
+  transform: translateX(-50%);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.45s var(--ease), opacity 0.2s, visibility 0s;
 }
 
 .player__label {
@@ -1269,20 +1311,20 @@ details[open] .rows__icon {
     position: static;
   }
 
+  /* on phones the card runs nearly edge to edge, so the stretch room at the
+     sides shrinks to the 8px gap, keeping the page from scrolling sideways */
   .player {
-    --x: 0;
-    top: -9px;
-    left: 8px;
-    right: 8px;
+    --r: 28px;
+    top: calc(-9px - var(--m));
+    left: 0;
+    right: 0;
     width: auto;
-    padding: 14px 18px 10px;
+    margin-left: 0;
+    padding: var(--m) 8px;
   }
 
-  .player--cta {
-    left: 50%;
-    right: auto;
-    --x: -50%;
-    width: 240px;
+  .player__body {
+    padding: 14px 18px 10px;
   }
 
   .header__right {
