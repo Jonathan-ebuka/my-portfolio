@@ -746,19 +746,24 @@ body::after {
   gap: 0.16em;
 }
 
-/* the light / dark switch: a pill of grey plastic with a white knob and a little lens */
+/* the light / dark switch, in 2.5D: a boxy tray of grey plastic with depth on its
+   lower edge, a boxy white key that sits up out of it, and a little lens */
 .switch {
   position: relative;
   flex: none;
   width: 1.46em;
   height: 0.84em;
-  border-radius: 0.42em;
-  background: linear-gradient(180deg, #dcdce0, #ececef);
+  border-radius: 0.24em;
+  background: linear-gradient(180deg, #d6d6db, #e9e9ed 60%, #efeff2);
   box-shadow:
-    inset 0 0.03em 0.06em rgba(0, 0, 0, 0.18),
-    inset 0 -0.02em 0.03em rgba(255, 255, 255, 0.9),
-    0 0.12em 0.3em -0.1em rgba(0, 0, 0, 0.12);
-  transition: background 0.5s var(--ease);
+    inset 0 0.035em 0.06em rgba(0, 0, 0, 0.2),
+    inset 0 -0.015em 0 rgba(255, 255, 255, 0.9),
+    0 0.05em 0 #c3c3c9,
+    0 0.07em 0 #b6b6bd,
+    0 0.16em 0.3em -0.06em rgba(0, 0, 0, 0.22);
+  transform: perspective(3em) rotateX(10deg);
+  transform-origin: 50% 70%;
+  transition: background 0.5s var(--ease), box-shadow 0.5s var(--ease);
 }
 
 .switch__lens {
@@ -769,27 +774,29 @@ body::after {
   height: 0.15em;
   margin-top: -0.075em;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #555 0 18%, #111 45%);
-  box-shadow: 0 0 0 0.025em #c9c9ce, 0 0 0 0.04em #f6f6f8;
+  background: radial-gradient(circle at 40% 35%, #666 0 16%, #111 48%);
+  box-shadow: 0 0 0 0.025em #c4c4ca, 0 0.02em 0 0.04em #f7f7f9, inset 0 0.02em 0.03em rgba(0, 0, 0, 0.6);
   transition: right 0.5s var(--ease);
 }
 
 .switch__knob {
   position: absolute;
-  top: 0.07em;
-  left: 0.07em;
+  top: 0.06em;
+  left: 0.065em;
   display: grid;
   place-items: center;
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 0.22em;
-  background: linear-gradient(160deg, #ffffff, #f1f1f4);
+  width: 0.68em;
+  height: 0.66em;
+  border-radius: 0.18em;
+  background: linear-gradient(180deg, #ffffff, #f3f3f6);
   color: #9a9aa0;
   box-shadow:
-    0 0.06em 0.14em rgba(0, 0, 0, 0.18),
-    0 0.01em 0.02em rgba(0, 0, 0, 0.2),
-    inset 0 -0.02em 0.03em rgba(0, 0, 0, 0.06);
-  transition: transform 0.5s var(--ease), background 0.5s var(--ease), color 0.5s;
+    inset 0 0.012em 0 #fff,
+    inset 0 -0.02em 0.02em rgba(0, 0, 0, 0.05),
+    0 0.035em 0 #dcdce1,
+    0 0.055em 0 #cbcbd1,
+    0 0.1em 0.14em rgba(0, 0, 0, 0.22);
+  transition: transform 0.5s var(--ease), background 0.5s var(--ease), color 0.5s, box-shadow 0.5s var(--ease);
 }
 
 .switch__knob svg {
@@ -808,27 +815,42 @@ body::after {
   transform: translateX(0.04em);
 }
 
-.switch.is-dark {
-  background: linear-gradient(180deg, #1c1c1f, #2a2a2e);
+.switch:active .switch__knob {
   box-shadow:
-    inset 0 0.03em 0.08em rgba(0, 0, 0, 0.6),
-    inset 0 -0.02em 0.03em rgba(255, 255, 255, 0.06),
-    0 0.12em 0.3em -0.1em rgba(0, 0, 0, 0.5);
+    inset 0 0.012em 0 #fff,
+    0 0.02em 0 #dcdce1,
+    0 0.03em 0 #cbcbd1,
+    0 0.05em 0.08em rgba(0, 0, 0, 0.22);
+}
+
+.switch.is-dark {
+  background: linear-gradient(180deg, #151517, #222226 60%, #29292d);
+  box-shadow:
+    inset 0 0.035em 0.08em rgba(0, 0, 0, 0.7),
+    inset 0 -0.015em 0 rgba(255, 255, 255, 0.05),
+    0 0.05em 0 #3a3a3f,
+    0 0.07em 0 #2c2c30,
+    0 0.16em 0.3em -0.06em rgba(0, 0, 0, 0.6);
 }
 
 .switch.is-dark .switch__lens {
   right: 1.14em;
-  box-shadow: 0 0 0 0.025em #3a3a3f, 0 0 0 0.04em #1a1a1d;
+  box-shadow: 0 0 0 0.025em #3a3a3f, 0 0.02em 0 0.04em #1a1a1d, inset 0 0.02em 0.03em rgba(0, 0, 0, 0.6);
 }
 
 .switch.is-dark .switch__knob {
-  transform: translateX(0.62em);
-  background: linear-gradient(160deg, #4a4a50, #36363b);
-  color: #e8e8ec;
+  transform: translateX(0.645em);
+  background: linear-gradient(180deg, #55555b, #3d3d42);
+  color: #ececf0;
+  box-shadow:
+    inset 0 0.012em 0 rgba(255, 255, 255, 0.18),
+    0 0.035em 0 #2e2e32,
+    0 0.055em 0 #232326,
+    0 0.1em 0.14em rgba(0, 0, 0, 0.5);
 }
 
 .switch.is-dark:hover .switch__knob {
-  transform: translateX(0.58em);
+  transform: translateX(0.605em);
 }
 
 .switch.is-dark .switch__sun {
