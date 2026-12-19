@@ -1785,23 +1785,6 @@ body::after {
     scroll-padding-top: 116px;
   }
 
-  /* the blur sits on a layer behind, so the header itself never traps what
-     opens out of it (the full-screen menu, the island's glass card) */
-  .header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--bg-glass);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .header.is-open::before {
-    background: var(--bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 
   /* full width, so the player can span the screen like a phone's island */
   .header__middle {
