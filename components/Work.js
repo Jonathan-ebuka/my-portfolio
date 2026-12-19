@@ -31,14 +31,44 @@ function Card({ p, i, active, onPick }) {
 
   const running = isActive && playing && visible;
 
+  // The phone view is a screen recording. It plays from the start each time its
+  // slide comes round, and the slideshow moves on when it ends. If the phone
+  // won't autoplay it (Low Power Mode), the card falls back to the timer.
+  const video = useRef(null);
+  const [videoMs, setVideoMs] = useState(SLIDE_MS);
+  const [stuck, setStuck] = useState(false);
+  const lastRun = useRef("");
+  const onVideo = !!p.video && !stuck && slide === 0;
+
   useEffect(() => {
-    if (!running) return;
+    const v = video.current;
+    if (!v) return;
+    if (!running || slide !== 0) {
+      v.pause();
+      return;
+    }
+    if (stuck) return;
+    const run = `${slide}-${tick}`;
+    if (lastRun.current !== run || v.ended) v.currentTime = 0;
+    lastRun.current = run;
+    const go = v.play();
+    if (go) go.catch(() => setStuck(true));
+  }, [running, slide, tick, stuck]);
+
+  useEffect(() => {
+    if (!running || onVideo) return;
     const id = setTimeout(() => {
       setSlide((s) => (s + 1) % SLIDES);
       setTick((t) => t + 1);
     }, SLIDE_MS);
     return () => clearTimeout(id);
-  }, [running, slide, tick]);
+  }, [running, slide, tick, onVideo]);
+
+  const ended = () => {
+    if (!running || slide !== 0) return;
+    setSlide(1);
+    setTick((t) => t + 1);
+  };
 
   const go = (n) => {
     setSlide(n);
@@ -67,12 +97,28 @@ function Card({ p, i, active, onPick }) {
           aria-label={`Visit ${p.title}`}
           tabIndex={isActive ? 0 : -1}
         >
-          <Image
-            src={p.mobile}
-            alt=""
-            className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
-            sizes="(max-width: 1023px) 80vw, 360px"
-          />
+          {p.video ? (
+            <video
+              ref={video}
+              src={p.video}
+              poster={p.poster}
+              className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
+              muted
+              playsInline
+              preload={isActive ? "auto" : "metadata"}
+              disablePictureInPicture
+              aria-hidden="true"
+              onLoadedMetadata={(e) => setVideoMs(Math.round(e.currentTarget.duration * 1000) || SLIDE_MS)}
+              onEnded={ended}
+            />
+          ) : (
+            <Image
+              src={p.mobile}
+              alt=""
+              className={`work-card__img work-card__img--tall${slide === 0 ? " is-on" : ""}`}
+              sizes="(max-width: 1023px) 80vw, 360px"
+            />
+          )}
           <Image
             src={p.image}
             alt=""
@@ -107,7 +153,7 @@ function Card({ p, i, active, onPick }) {
                 cy="12"
                 r="10.5"
                 key={`${slide}-${tick}`}
-                style={{ animationDuration: `${SLIDE_MS}ms` }}
+                style={{ animationDuration: `${onVideo ? videoMs : SLIDE_MS}ms` }}
               />
             </svg>
             <svg className="ring__icon" viewBox="0 0 24 24" aria-hidden="true">

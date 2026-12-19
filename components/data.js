@@ -65,11 +65,14 @@ export { default as photo } from "@/assets/img/jonathan.png";
 
 // Projects, in the order they're shown (shuffled on purpose).
 // `image` is a desktop screenshot (1600x900); `mobile` is a phone screenshot
-// (390x844 at 2x). `kind` is the short label under each card.
+// (390x844 at 2x). `video` is a phone screen recording, cropped to the card,
+// that plays in place of the phone screenshot. `kind` is the short label under each card.
 export const projects = [
   {
     image: wabisabi,
     mobile: wabisabiMobile,
+    video: "/video/wabi-sabi.mp4",
+    poster: "/video/wabi-sabi.jpg",
     title: "Wabi Sabi",
     kind: "Restaurant",
     note: "a site for a restaurant at The Federal Palace Hotel in Lagos.",
@@ -79,6 +82,8 @@ export const projects = [
   {
     image: elara,
     mobile: elaraMobile,
+    video: "/video/elara.mp4",
+    poster: "/video/elara.jpg",
     title: "Elara Haus",
     kind: "Wellness studio",
     note: "a site for an aesthetics, beauty and wellness studio in Lagos.",
@@ -88,6 +93,8 @@ export const projects = [
   {
     image: kofi,
     mobile: kofiMobile,
+    video: "/video/kofi.mp4",
+    poster: "/video/kofi.jpg",
     title: "KọFi",
     kind: "Coffee shop",
     note: "a site for a specialty coffee shop serving fresh juices and clean bites.",
@@ -97,6 +104,8 @@ export const projects = [
   {
     image: thepod,
     mobile: thepodMobile,
+    video: "/video/the-pod.mp4",
+    poster: "/video/the-pod.jpg",
     title: "The Pod",
     kind: "Photography studio",
     note: "a site for a minimalist photography studio in Lekki, Lagos.",
@@ -106,6 +115,8 @@ export const projects = [
   {
     image: slyko,
     mobile: slykoMobile,
+    video: "/video/slyko.mp4",
+    poster: "/video/slyko.jpg",
     title: "Slyko Living",
     kind: "Furniture store",
     note: "an online furniture store with a shop and cart.",
@@ -115,6 +126,8 @@ export const projects = [
   {
     image: peniel,
     mobile: penielMobile,
+    video: "/video/peniel.mp4",
+    poster: "/video/peniel.jpg",
     title: "Peniel Makambo",
     kind: "Stylist portfolio",
     note: "a portfolio site for a fashion stylist based in Ireland.",
