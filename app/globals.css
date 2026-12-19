@@ -1453,7 +1453,7 @@ body::after {
   color: var(--grey-1);
 }
 
-/* toolkit: plain grey tiles, centred; each opens to a line of tools */
+/* toolkit: outlined tiles, centred; each opens to a line of tools */
 .toolkit {
   margin-inline: auto;
 }
@@ -1464,28 +1464,21 @@ body::after {
 
 .tiles {
   display: grid;
-  gap: 4px;
+  gap: 8px;
   margin-top: 28px;
 }
 
+/* just a hairline outline; it firms up on hover and while open */
 .tiles > li {
-  border-radius: 4px;
-  background: #f0f0f0;
-  color: #111;
-  transition: background 0.25s;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  transition: border-color 0.25s;
 }
 
-.tiles > li:hover {
-  background: #eaeaea;
-}
-
-[data-theme="dark"] .tiles > li {
-  background: #1a1a1a;
-  color: #f2f2f2;
-}
-
-[data-theme="dark"] .tiles > li:hover {
-  background: #202020;
+.tiles > li:hover,
+.tiles > li.is-open {
+  border-color: var(--line-strong);
 }
 
 .tiles__head {
