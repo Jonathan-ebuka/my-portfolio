@@ -51,7 +51,7 @@ export const music = {
 // Sidebar links: each id matches a section on the page.
 export const nav = [
   { id: "work", label: "Work" },
-  { id: "stack", label: "Stack" },
+  { id: "stack", label: "Toolkit" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];

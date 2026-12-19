@@ -10,18 +10,17 @@ const groups = [
   { label: "Shipping", note: "Launch, speed and search", items: stack.shipping },
 ];
 
-// Numbered tiles on a soft grey panel; each opens to show the tools in that group.
+// Plain rounded grey tiles; each opens to show the tools in that group.
 export default function Stack() {
   return (
-    <section className="block" id="stack">
-      <h2>My toolkit.</h2>
+    <section className="block toolkit" id="stack">
+      <h2>Toolkit.</h2>
 
       <ul className="tiles">
-        {groups.map((g, n) => (
+        {groups.map((g) => (
           <li key={g.label}>
             <details>
               <summary>
-                <span className="tiles__num">{n + 1}</span>
                 <span className="tiles__label">{g.label}</span>
                 <span className="tiles__plus">
                   <PlusIcon />
