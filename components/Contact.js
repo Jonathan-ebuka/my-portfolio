@@ -6,7 +6,7 @@ import { ArrowIcon, MailIcon, socialIcons } from "@/components/Icons";
 export default function Contact() {
   const links = socials.filter((s) => s.external);
   return (
-    <section className="block finale" id="contact">
+    <section className="finale" id="contact">
       <h2 className="finale__title">Got an idea worth building?</h2>
       <p className="finale__lead">
         I take <span>rough ideas</span> all the way to <span>finished,</span> considered products{" "}
@@ -19,18 +19,18 @@ export default function Contact() {
 
       <ul className="finale__row">
         <li>
-          <a href={`mailto:${email}`}>
+          <a href={`mailto:${email}`} aria-label="Send an email">
             <MailIcon />
-            Send an email
+            <span className="finale__label">Send an email</span>
           </a>
         </li>
         {links.map((s) => {
           const Icon = socialIcons[s.label];
           return (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
+              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
                 <Icon />
-                {s.label}
+                <span className="finale__label">{s.label}</span>
               </a>
             </li>
           );

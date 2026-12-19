@@ -1643,13 +1643,28 @@ body::after {
 
 /* the finale: a centred question, a line where some words are dimmed, a
    clear way to start, and a row of places to find you between thin rules */
+/* the closing screen: contact and footer together fill exactly one screen
+   (less the space a nav link leaves above it), with the stickers falling from
+   the top of it onto the big line at the bottom */
+.finale-wrap {
+  --snap: 40px; /* matches the page's scroll-padding-top */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--snap));
+  margin-top: 120px;
+}
+
 .finale {
+  position: relative;
+  z-index: 2;
   max-width: 760px;
-  margin-inline: auto;
+  margin: auto;
+  padding-block: 32px 24px;
   text-align: center;
 }
 
-.block h2.finale__title {
+.finale__title {
   font-family: var(--font-display), sans-serif;
   font-size: clamp(40px, 6.2vw, 72px);
   font-weight: 500;
@@ -1660,7 +1675,7 @@ body::after {
 
 .finale__lead {
   max-width: 560px;
-  margin: 28px auto 0;
+  margin: 22px auto 0;
   font-size: clamp(18px, 2vw, 22px);
   line-height: 1.45;
   letter-spacing: -0.01em;
@@ -1677,7 +1692,7 @@ body::after {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 40px;
+  margin-top: 30px;
   font-size: clamp(20px, 2.2vw, 24px);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1701,7 +1716,7 @@ body::after {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 72px;
+  margin-top: 48px;
   padding: 0 28px;
   border-inline: 1px solid var(--line);
 }
@@ -1726,19 +1741,10 @@ body::after {
   color: var(--grey-2);
 }
 
-/* footer: the small print, centred, then one huge line across the page */
+/* footer: just the big line, which the sticker layer sits on */
 .footer {
-  margin-top: 56px;
-  text-align: center;
-}
-
-.footer__note {
-  font-size: 14px;
-  color: var(--grey-2);
-}
-
-.footer__note span {
-  margin-inline: 6px;
+  height: 150px;
+  flex: none;
 }
 
 .footer__big {
@@ -1761,14 +1767,15 @@ body::after {
   pointer-events: none;
 }
 
-/* the sticker pile under the footer runs the full width of the screen */
+/* the sticker layer covers the whole closing screen, edge to edge on the
+   right; it lets taps through to the links (Stickers.js handles dragging) */
 .stickers {
   --big-l: 0px;
   --big-r: var(--side);
-  position: relative;
-  height: 280px;
-  margin-top: 8px;
-  margin-right: calc(var(--side) * -1);
+  position: absolute;
+  inset: 0 calc(var(--side) * -1) 0 0;
+  z-index: 3;
+  pointer-events: none;
   container-type: inline-size;
 }
 
@@ -1778,7 +1785,6 @@ body::after {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
 }
 
 /* ---------- tablet & phone: no sidebar, a menu instead ---------- */
@@ -1976,24 +1982,46 @@ body::after {
     margin-top: 96px;
   }
 
+  /* phones: just the three icons, side by side */
   .finale__row {
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    margin-top: 56px;
-    padding: 8px 0;
+    justify-content: center;
+    gap: 36px;
+    margin-top: 36px;
+    padding: 0;
     border-inline: 0;
-    border-block: 1px solid var(--line);
   }
 
   .finale__row a {
-    padding: 12px 0;
+    padding: 10px;
+  }
+
+  .finale__row svg {
+    width: 22px;
+    height: 22px;
+    color: var(--ink);
+  }
+
+  .finale__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .finale-wrap {
+    --snap: 116px;
+    margin-top: 96px;
+  }
+
+  .footer {
+    height: 110px;
   }
 
   .stickers {
     --big-l: var(--side);
-    height: 200px;
-    margin-left: calc(var(--side) * -1);
+    left: calc(var(--side) * -1);
   }
 }
 

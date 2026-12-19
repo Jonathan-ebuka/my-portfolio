@@ -20,7 +20,7 @@ export default function Stickers({ children }) {
     const start = async () => {
       started = true;
       const Matter = (await import("matter-js")).default;
-      const { Engine, Bodies, Composite, Runner, Mouse, MouseConstraint, Body } = Matter;
+      const { Engine, Bodies, Composite, Runner, Body, Query, Constraint } = Matter;
 
       const c = canvas.current;
       const ctx = c.getContext("2d");
@@ -71,12 +71,62 @@ export default function Stickers({ children }) {
         Composite.add(engine.world, body);
       }
 
-      const mouse = Mouse.create(c);
-      mouse.pixelRatio = 1;
-      // let the page still scroll with the wheel
-      mouse.element.removeEventListener("wheel", mouse.mousewheel);
-      mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
-      Composite.add(engine.world, MouseConstraint.create(engine, { mouse, constraint: { stiffness: 0.2 } }));
+      // Drag a sticker with your mouse or finger. The canvas lets taps and
+      // clicks through to the links under it; only a press that lands on a
+      // sticker is taken over (and stops the page scrolling while you drag).
+      const area = el.closest(".finale-wrap") || el;
+      const bodies = items.map((it) => it.body);
+      let grab = null;
+      const at = (e) => {
+        const r = c.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      const down = (e) => {
+        const p = at(e);
+        const hit = Query.point(bodies, p)[0];
+        if (!hit) return;
+        e.preventDefault();
+        const off = { x: p.x - hit.position.x, y: p.y - hit.position.y };
+        const cos = Math.cos(-hit.angle), sin = Math.sin(-hit.angle);
+        grab = Constraint.create({
+          pointA: p,
+          bodyB: hit,
+          pointB: { x: off.x * cos - off.y * sin, y: off.x * sin + off.y * cos },
+          stiffness: 0.2,
+          damping: 0.1,
+          length: 0,
+        });
+        Composite.add(engine.world, grab);
+      };
+      const move = (e) => {
+        if (!grab) return;
+        e.preventDefault();
+        const p = at(e);
+        grab.pointA.x = p.x;
+        grab.pointA.y = p.y;
+      };
+      const up = () => {
+        if (!grab) return;
+        Composite.remove(engine.world, grab);
+        grab = null;
+      };
+      area.addEventListener("mousedown", down);
+      area.addEventListener("touchstart", down, { passive: false });
+      window.addEventListener("mousemove", move);
+      window.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("mouseup", up);
+      window.addEventListener("touchend", up);
+      window.addEventListener("touchcancel", up);
+      const unbind = () => {
+        area.removeEventListener("mousedown", down);
+        area.removeEventListener("touchstart", down);
+        window.removeEventListener("mousemove", move);
+        window.removeEventListener("touchmove", move);
+        window.removeEventListener("mouseup", up);
+        window.removeEventListener("touchend", up);
+        window.removeEventListener("touchcancel", up);
+      };
 
       const runner = Runner.create();
       Runner.run(runner, engine);
@@ -112,13 +162,13 @@ export default function Stickers({ children }) {
       cleanup = () => {
         cancelAnimationFrame(raf);
         Runner.stop(runner);
-        Mouse.clearSourceEvents?.(mouse);
+        unbind();
         Engine.clear(engine);
       };
     };
 
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && !started && start(), { threshold: 0.3 });
-    io.observe(el);
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && !started && start(), { threshold: 0.45 });
+    io.observe(el.closest(".finale-wrap") || el);
     return () => {
       io.disconnect();
       cleanup();

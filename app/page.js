@@ -21,8 +21,12 @@ export default async function Page() {
         <Work />
         <Stack />
         <About />
-        <Contact />
-        <Footer />
+        {/* the closing screen: the contact section and the footer share one
+            screen, with the stickers raining down across both */}
+        <div className="finale-wrap">
+          <Contact />
+          <Footer />
+        </div>
       </main>
     </>
   );
