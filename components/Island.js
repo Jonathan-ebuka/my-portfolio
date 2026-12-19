@@ -61,7 +61,7 @@ const Svg = ({ name, size = 24 }) => (
 // A black pill in the header, like a phone's dynamic island. Tap it and it
 // opens into a music player for your daily playlist: cover, title, a progress
 // bar and the usual controls. Visitors hear each song's 30-second preview,
-// with no sign-in; the + opens the full playlist in Spotify.
+// with no sign-in; the + opens the full playlist in YouTube Music.
 export default function Island({ playlist }) {
   const tracks = playlist?.tracks ?? [];
   const [open, setOpen] = useState(false);
@@ -275,7 +275,7 @@ export default function Island({ playlist }) {
               href={playlist.url}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open the full playlist in Spotify"
+              aria-label="Open the full playlist in YouTube Music"
             >
               <Svg name="add" size={26} />
             </a>

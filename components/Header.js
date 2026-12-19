@@ -16,10 +16,17 @@ export default function Header({ playlist }) {
   const active = useActiveSection();
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    // the page frosts over behind the menu, the same as behind the music player
+    document.documentElement.classList.toggle("menu-open", open);
     const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onTap = (e) => open && !e.target.closest(".header") && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onTap);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onTap);
+    };
   }, [open]);
 
   return (
@@ -48,7 +55,7 @@ export default function Header({ playlist }) {
         <span />
       </button>
 
-      <div className="menu" id="menu" hidden={!open}>
+      <div className="menu" id="menu" data-open={open || undefined} aria-hidden={!open} inert={!open}>
         <ul className="menu__nav">
           {nav.map((n, i) => (
             <li key={n.id} style={{ "--i": i }}>
@@ -61,6 +68,7 @@ export default function Header({ playlist }) {
         </ul>
 
         <div className="menu__foot">
+          <div className="menu__row">
           <a href={`mailto:${email}?subject=New%20project`} className="menu__cta" onClick={() => setOpen(false)}>
             Start a project <ArrowIcon />
           </a>
@@ -76,6 +84,7 @@ export default function Header({ playlist }) {
               );
             })}
           </ul>
+          </div>
           <div className="menu__bottom">
             <div>
               <p className="menu__tagline">{availability}.</p>

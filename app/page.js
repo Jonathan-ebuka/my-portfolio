@@ -10,7 +10,7 @@ import { music } from "@/components/data";
 import { getPlaylist } from "@/lib/playlist";
 
 export default async function Page() {
-  const playlist = await getPlaylist(music.spotifyPlaylist);
+  const playlist = await getPlaylist(music.playlist);
 
   return (
     <>
