@@ -1,16 +1,12 @@
 // Site content in one place. Edit text and links here.
 import elara from "@/assets/img/project-elara.jpg";
-import interio from "@/assets/img/project-interio.jpg";
 import peniel from "@/assets/img/project-peniel.jpg";
-import fidelity from "@/assets/img/project-fidelity.jpg";
 import slyko from "@/assets/img/project-slyko.jpg";
 import kofi from "@/assets/img/project-kofi.jpg";
 import thepod from "@/assets/img/project-thepod.jpg";
 import wabisabi from "@/assets/img/project-wabisabi.jpg";
 import elaraMobile from "@/assets/img/project-elara-mobile.jpg";
-import interioMobile from "@/assets/img/project-interio-mobile.jpg";
 import penielMobile from "@/assets/img/project-peniel-mobile.jpg";
-import fidelityMobile from "@/assets/img/project-fidelity-mobile.jpg";
 import slykoMobile from "@/assets/img/project-slyko-mobile.jpg";
 import kofiMobile from "@/assets/img/project-kofi-mobile.jpg";
 import thepodMobile from "@/assets/img/project-thepod-mobile.jpg";
@@ -90,15 +86,6 @@ export const projects = [
     repo: "https://github.com/Jonathan-ebuka/elara",
   },
   {
-    image: fidelity,
-    mobile: fidelityMobile,
-    title: "Fidelity Banking",
-    kind: "Banking app",
-    note: "an online banking app with transfers, bill pay and cards.",
-    live: "https://bankin-gilt.vercel.app/",
-    repo: "https://github.com/Jonathan-ebuka/bankin",
-  },
-  {
     image: kofi,
     mobile: kofiMobile,
     title: "KọFi",
@@ -106,15 +93,6 @@ export const projects = [
     note: "a site for a specialty coffee shop serving fresh juices and clean bites.",
     live: "https://kofi-sigma.vercel.app/",
     repo: "https://github.com/Jonathan-ebuka/kofi",
-  },
-  {
-    image: interio,
-    mobile: interioMobile,
-    title: "Interior by Brea",
-    kind: "Interior studio",
-    note: "a website for an interior design studio in Lagos.",
-    live: "https://interio-bybrea.vercel.app/",
-    repo: "https://github.com/Jonathan-ebuka/interio_bybrea",
   },
   {
     image: thepod,
