@@ -112,7 +112,17 @@ function Clip({ clip, className, on, run, onEnd, onState }) {
   }, [on, run, settled, still, clip.anim]);
 
   if (still)
-    return <img key={`anim-${run}`} src={on ? clip.anim : clip.poster} alt="" className={className} draggable={false} />;
+    return (
+      <img
+        key={`anim-${run}`}
+        src={on ? clip.anim : clip.poster}
+        alt=""
+        className={className}
+        draggable={false}
+        // the still shows underneath while the animated copy downloads
+        style={{ background: `center / cover no-repeat url(${clip.poster})` }}
+      />
+    );
 
   return (
     <video
