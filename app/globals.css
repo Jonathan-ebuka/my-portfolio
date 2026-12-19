@@ -321,6 +321,52 @@ button {
   pointer-events: none;
 }
 
+/* the song's own colours, read from its cover, drifting and pulsing with the
+   music while it plays (driven from useMusicVibe.js). Kept to the lower part so
+   the top of the card stays dark. */
+.player__fluid {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 22%, #000 72%);
+  mask-image: linear-gradient(180deg, transparent 22%, #000 72%);
+  mix-blend-mode: screen;
+  transition: opacity 1.2s var(--ease);
+}
+
+.player[data-playing] .player__fluid {
+  opacity: 0.85;
+}
+
+.player__fluid i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 75cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  transform: translate(-50%, -50%) translate(50cqw, 85cqh);
+  will-change: transform, opacity;
+}
+
+.player__fluid i:nth-child(1) {
+  --c: var(--c1, var(--tint));
+  transform: translate(-50%, -50%) translate(22cqw, 82cqh);
+}
+
+.player__fluid i:nth-child(2) {
+  --c: var(--c2, color-mix(in srgb, var(--tint) 70%, #ff4f86));
+  transform: translate(-50%, -50%) translate(75cqw, 88cqh);
+}
+
+.player__fluid i:nth-child(3) {
+  --c: var(--c3, color-mix(in srgb, var(--tint) 70%, #6b4dff));
+  transform: translate(-50%, -50%) translate(50cqw, 70cqh);
+}
+
 /* the song's colour, flooding the shape while it stretches */
 .player__flood {
   position: absolute;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { email, music } from "@/components/data";
 import useLiquidMorph from "@/components/useLiquidMorph";
+import useMusicVibe from "@/components/useMusicVibe";
 
 const time = (s) => {
   const t = Math.max(0, Math.round(s || 0));
@@ -97,6 +98,11 @@ export default function Island({ playlist }) {
     onStage: setStage,
   });
 
+  // the colours that move with the music (see useMusicVibe.js)
+  const fluid = useRef(null);
+  const wanted = useRef(false); // whether the visitor asked for sound
+  const vibe = useMusicVibe({ audio, playing, cover: track?.cover, box, fluid });
+
   useEffect(() => {
     if (!open) return;
     const close = (e) => {
@@ -136,7 +142,11 @@ export default function Island({ playlist }) {
     setIndex(i);
     setPos(0);
     a.src = tracks[i].preview;
-    if (autoplay) a.play().catch(() => setPlaying(false));
+    if (autoplay) {
+      wanted.current = true;
+      vibe.wake();
+      a.play().catch(() => setPlaying(false));
+    }
   };
 
   const step = (dir) => {
@@ -155,8 +165,14 @@ export default function Island({ playlist }) {
   const toggle = () => {
     const a = audio.current;
     if (!a.src) a.src = track.preview;
-    if (a.paused) a.play().catch(() => setPlaying(false));
-    else a.pause();
+    if (a.paused) {
+      wanted.current = true;
+      vibe.wake();
+      a.play().catch(() => setPlaying(false));
+    } else {
+      wanted.current = false;
+      a.pause();
+    }
   };
 
   const seek = (e) => {
@@ -185,7 +201,17 @@ export default function Island({ playlist }) {
       <audio
         ref={audio}
         preload="none"
+        crossOrigin="anonymous"
         onPlay={() => setPlaying(true)}
+        onPlaying={vibe.plugIn}
+        onError={(e) => {
+          // no CORS on the preview: reload it plainly and keep playing
+          const a = e.currentTarget;
+          if (a.src && vibe.refused()) {
+            a.src = a.src;
+            if (wanted.current) a.play().catch(() => setPlaying(false));
+          }
+        }}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setPos(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setLen(e.currentTarget.duration || 30)}
@@ -197,6 +223,7 @@ export default function Island({ playlist }) {
         className="player"
         ref={box}
         data-morph="closed"
+        data-playing={playing || undefined}
         style={{ "--tint": track.color }}
         aria-hidden={!open}
         inert={!open}
@@ -208,6 +235,11 @@ export default function Island({ playlist }) {
           <span ref={shadow} />
         </div>
         <div className="player__shape" ref={shape} aria-hidden="true">
+          <span className="player__fluid" ref={fluid}>
+            <i />
+            <i />
+            <i />
+          </span>
           <span className="player__flood" ref={flood} />
         </div>
         {/* a hairline of light along the same outline, brightest at the top */}
