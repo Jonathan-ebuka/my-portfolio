@@ -745,8 +745,17 @@ body::after {
 
 /* ---------- hero ---------- */
 
+/* the hero fills the top 80% of the screen (counting the space above it),
+   with the headline centred in it, so Selected work peeks up from the bottom */
 .hero {
+  --above: 150px; /* where the hero starts on the page */
   max-width: 1000px;
+  min-height: calc(80svh - var(--above));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 24px 56px;
+  box-sizing: border-box;
   text-align: center;
   container-type: inline-size;
 }
@@ -1127,7 +1136,7 @@ body::after {
 
 .work {
   --card-w: 360px;
-  margin-top: 96px;
+  margin-top: 0;
   /* the row runs off the right edge of the screen */
   margin-right: calc(var(--side) * -1);
 }
@@ -1643,6 +1652,10 @@ body::after {
     --side: 20px;
   }
 
+  .hero {
+    --above: 120px;
+  }
+
   .header {
     position: sticky;
     height: 64px;
@@ -1800,7 +1813,7 @@ body::after {
   }
 
   .work {
-    margin-top: 72px;
+    margin-top: 0;
     --card-w: min(72vw, 315px);
     margin-left: calc(var(--side) * -1);
   }
