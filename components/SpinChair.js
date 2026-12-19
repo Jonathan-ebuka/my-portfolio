@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Jonathan, spinning in his office chair. Tap him and he slows to a stop facing
-// you and says a one-liner; tap again (or wait a few seconds) and he spins on.
+// Jonathan, leaning back in his office chair. Tap him and he spins round once,
+// settles back facing you and says a one-liner in a speech bubble; tap again
+// (or wait a few seconds) and the bubble goes away.
 //
-// The sprite is one strip of 8 frames (public/img/spin-chair.webp), cut from the
-// sheet with the labels, arrows and background removed.
+// The still pose is public/img/chair.webp; the spin is an 8-frame strip,
+// public/img/spin-chair.webp, lined up on the chair so it turns on the spot.
 
 const FRAMES = 8;
-const STEP = 200; // ms per frame while spinning, a relaxed 5 fps (each frame fades into the next)
-const FACING = [0, 6, 7]; // frames 1, 7 and 8 look at you
+const STILL = -1;
+// one turn: frames 2 to 8 and back to 1, slow at the start and end, quick in the middle
+const TURN = [1, 2, 3, 4, 5, 6, 7, 0];
+const PACE = [150, 115, 95, 90, 90, 100, 125, 170];
 const HOLD = 3600; // how long a quote stays up
 
 const quotes = [
@@ -27,36 +30,22 @@ const quotes = [
 ];
 
 export default function SpinChair() {
-  // the frame on show and the one it is fading in over
-  const [{ frame, prev }, setPair] = useState({ frame: 0, prev: 0 });
-  const setFrame = (next) =>
-    setPair((p) => {
-      const f = typeof next === "function" ? next(p.frame) : next;
-      return f === p.frame ? p : { frame: f, prev: p.frame };
-    });
-  const [mode, setMode] = useState("spin"); // spin | slowing | still
+  // what's on show (the still, or a spin frame) and what it's fading in over
+  const [{ frame, prev }, setPair] = useState({ frame: STILL, prev: STILL });
+  const show = (f) => setPair((p) => (f === p.frame ? p : { frame: f, prev: p.frame }));
+  const [spinning, setSpinning] = useState(false);
   const [quote, setQuote] = useState(null);
   const [bubble, setBubble] = useState(false);
   const last = useRef(-1);
-  const timer = useRef(null); // the steady spin
-  const brake = useRef(null); // the slow-down steps
+  const timers = useRef([]);
   const hide = useRef(null);
-  const calm = useRef(false);
 
-  useEffect(() => {
-    calm.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm.current) setMode("still");
-  }, []);
+  useEffect(() => () => (timers.current.forEach(clearTimeout), clearTimeout(hide.current)), []);
 
-  // the spin itself
-  useEffect(() => {
-    if (mode !== "spin") return;
-    const id = setInterval(() => setFrame((f) => (f + 1) % FRAMES), STEP);
-    timer.current = id;
-    return () => clearInterval(id);
-  }, [mode]);
-
-  useEffect(() => () => (clearTimeout(brake.current), clearTimeout(hide.current)), []);
+  const close = () => {
+    clearTimeout(hide.current);
+    setBubble(false);
+  };
 
   const say = () => {
     let i = last.current;
@@ -65,67 +54,45 @@ export default function SpinChair() {
     setQuote(quotes[i]);
     setBubble(true);
     clearTimeout(hide.current);
-    hide.current = setTimeout(resume, HOLD);
-  };
-
-  const resume = () => {
-    clearTimeout(hide.current);
-    setBubble(false);
-    if (!calm.current) setMode("spin");
-  };
-
-  // ease to a stop on the next frame that faces you, each step a little slower
-  const slowDown = (from) => {
-    setMode("slowing");
-    let f = from;
-    let wait = STEP;
-    let steps = 0;
-    const tick = () => {
-      f = (f + 1) % FRAMES;
-      setFrame(f);
-      steps += 1;
-      if (FACING.includes(f) && steps >= 2) {
-        setMode("still");
-        say();
-        return;
-      }
-      wait = Math.min(wait * 1.3, 360);
-      brake.current = setTimeout(tick, wait);
-    };
-    clearInterval(timer.current);
-    brake.current = setTimeout(tick, wait);
+    hide.current = setTimeout(close, HOLD);
   };
 
   const click = () => {
-    if (mode === "slowing") return;
-    if (mode === "still") {
-      if (bubble) return resume();
-      setFrame(FACING.includes(frame) ? frame : 0);
-      return say();
-    }
-    slowDown(frame);
+    if (spinning) return;
+    if (bubble) return close();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return say();
+    setSpinning(true);
+    let t = 0;
+    timers.current = TURN.map((f, i) => {
+      const id = setTimeout(() => show(f), t);
+      t += PACE[i];
+      return id;
+    });
+    timers.current.push(
+      setTimeout(() => {
+        show(STILL);
+        setSpinning(false);
+        say();
+      }, t),
+    );
   };
+
+  const layer = (f) => (f === frame ? " is-on" : f === prev ? " is-prev" : "");
 
   return (
     <span className="spinchair">
       <button
         type="button"
-        className="spinchair__btn"
+        className={`spinchair__btn${spinning ? " is-spinning" : ""}`}
         onClick={click}
         aria-label={
-          bubble
-            ? `Jonathan says: ${quote} Tap to let him spin again`
-            : "Jonathan spinning in his chair. Tap him for a one-liner"
+          bubble ? `Jonathan says: ${quote} Tap to close` : "Jonathan in his chair. Tap him to spin him round"
         }
       >
-        {/* every frame is its own layer: the new one fades in over the last, so the spin blends */}
+        <img className={`spinchair__frame spinchair__still${layer(STILL)}`} src="/img/chair.webp" alt="" />
+        {/* the spin frames, stacked: each new one fades in over the last */}
         {Array.from({ length: FRAMES }, (_, i) => (
-          <span
-            key={i}
-            className={`spinchair__sprite${i === frame ? " is-on" : i === prev ? " is-prev" : ""}`}
-            style={{ "--f": i }}
-            aria-hidden="true"
-          />
+          <span key={i} className={`spinchair__frame spinchair__sprite${layer(i)}`} style={{ "--f": i }} />
         ))}
       </button>
       <span className={`spinchair__bubble${bubble ? " is-shown" : ""}`} aria-live="polite">

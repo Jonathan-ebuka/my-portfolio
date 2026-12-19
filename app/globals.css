@@ -938,22 +938,23 @@ body::after {
   transform: translateY(-7px);
 }
 
-/* Jonathan in his spinning chair (components/SpinChair.js): bigger than the
+/* Jonathan in his chair (components/SpinChair.js): bigger than the
    line, so he pops out of it, without pushing the lines apart */
 .spinchair {
   position: relative;
   flex: none;
   display: block;
-  width: 2.25em;
+  width: 2.2em;
   height: 1em;
-  margin-left: -0.05em;
+  /* the frame has empty space on its left, so tuck it in */
+  margin-left: -0.3em;
 }
 
 .spinchair__btn {
   position: absolute;
   left: 0;
   bottom: -0.8em;
-  width: 2.25em;
+  width: 2.2em;
   aspect-ratio: 329 / 320;
   cursor: pointer;
   border-radius: 0.3em;
@@ -975,33 +976,47 @@ body::after {
   outline-offset: 2px;
 }
 
-.spinchair__sprite {
+.spinchair__frame {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.18));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spinchair__sprite {
   background: url("/img/spin-chair.webp") no-repeat;
   background-size: 800% 100%;
   background-position: calc(var(--f, 0) * 100% / 7) 0;
-  filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.18));
-  opacity: 0;
 }
 
 /* the frame he's turning from stays put underneath... */
-.spinchair__sprite.is-prev {
+.spinchair__frame.is-prev {
   z-index: 1;
   opacity: 1;
 }
 
 /* ...while the next one fades in over it */
-.spinchair__sprite.is-on {
+.spinchair__frame.is-on {
   z-index: 2;
   opacity: 1;
-  animation: spin-blend 0.15s ease-out;
+  animation: spin-blend 0.09s ease-out;
+}
+
+.spinchair__still.is-on {
+  animation-duration: 0.2s;
 }
 
 @keyframes spin-blend {
   from {
     opacity: 0;
   }
+}
+
+.spinchair__btn.is-spinning {
+  cursor: progress;
 }
 
 /* the speech bubble, up by his head, growing out from its tail */
