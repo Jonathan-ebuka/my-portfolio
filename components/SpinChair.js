@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 // sheet with the labels, arrows and background removed.
 
 const FRAMES = 8;
-const STEP = 115; // ms per frame while spinning, about 9 fps
+const STEP = 200; // ms per frame while spinning, a relaxed 5 fps (each frame fades into the next)
 const FACING = [0, 6, 7]; // frames 1, 7 and 8 look at you
 const HOLD = 3600; // how long a quote stays up
 
@@ -27,7 +27,13 @@ const quotes = [
 ];
 
 export default function SpinChair() {
-  const [frame, setFrame] = useState(0);
+  // the frame on show and the one it is fading in over
+  const [{ frame, prev }, setPair] = useState({ frame: 0, prev: 0 });
+  const setFrame = (next) =>
+    setPair((p) => {
+      const f = typeof next === "function" ? next(p.frame) : next;
+      return f === p.frame ? p : { frame: f, prev: p.frame };
+    });
   const [mode, setMode] = useState("spin"); // spin | slowing | still
   const [quote, setQuote] = useState(null);
   const [bubble, setBubble] = useState(false);
@@ -83,7 +89,7 @@ export default function SpinChair() {
         say();
         return;
       }
-      wait = Math.min(wait * 1.35, 230);
+      wait = Math.min(wait * 1.3, 360);
       brake.current = setTimeout(tick, wait);
     };
     clearInterval(timer.current);
@@ -112,7 +118,15 @@ export default function SpinChair() {
             : "Jonathan spinning in his chair. Tap him for a one-liner"
         }
       >
-        <span className="spinchair__sprite" style={{ "--f": frame }} aria-hidden="true" />
+        {/* every frame is its own layer: the new one fades in over the last, so the spin blends */}
+        {Array.from({ length: FRAMES }, (_, i) => (
+          <span
+            key={i}
+            className={`spinchair__sprite${i === frame ? " is-on" : i === prev ? " is-prev" : ""}`}
+            style={{ "--f": i }}
+            aria-hidden="true"
+          />
+        ))}
       </button>
       <span className={`spinchair__bubble${bubble ? " is-shown" : ""}`} aria-live="polite">
         {quote}

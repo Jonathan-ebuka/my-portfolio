@@ -944,17 +944,17 @@ body::after {
   position: relative;
   flex: none;
   display: block;
-  width: 1.95em;
+  width: 2.25em;
   height: 1em;
-  margin-left: 0.02em;
+  margin-left: -0.05em;
 }
 
 .spinchair__btn {
   position: absolute;
   left: 0;
   bottom: -0.8em;
-  width: 1.95em;
-  aspect-ratio: 27 / 32;
+  width: 2.25em;
+  aspect-ratio: 329 / 320;
   cursor: pointer;
   border-radius: 0.3em;
   transform-origin: 50% 85%;
@@ -982,6 +982,26 @@ body::after {
   background-size: 800% 100%;
   background-position: calc(var(--f, 0) * 100% / 7) 0;
   filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.18));
+  opacity: 0;
+}
+
+/* the frame he's turning from stays put underneath... */
+.spinchair__sprite.is-prev {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* ...while the next one fades in over it */
+.spinchair__sprite.is-on {
+  z-index: 2;
+  opacity: 1;
+  animation: spin-blend 0.15s ease-out;
+}
+
+@keyframes spin-blend {
+  from {
+    opacity: 0;
+  }
 }
 
 /* the speech bubble, up by his head, growing out from its tail */
